@@ -203,25 +203,50 @@ impl Handle {
     }
     /// El usuario movió el mouse o escribió: Benteveo suelta el control.
     pub fn release(&self) -> bool {
-        let ok = self.0.phase.compare_exchange(Phase::Working as u8, Phase::Released as u8, Ordering::AcqRel, Ordering::Acquire).is_ok();
+        let tell = self.0.tell.lock().unwrap();
+        let ok = self.pass(Phase::Working, Phase::Released);
         if ok {
             self.bump();
             // No espera a que el motor termine el paso: el usuario ya tiene el control.
-            self.tell(|text| Event::Released { text: text.to_string() });
+            if let Some((tx, text)) = &*tell {
+                let _ = tx.send(Event::Released { text: text.clone() });
+            }
         }
         ok
     }
     pub fn resume(&self) {
-        let back = self.0.phase.compare_exchange(Phase::Released as u8, Phase::Working as u8, Ordering::AcqRel, Ordering::Acquire).is_ok();
+        let tell = self.0.tell.lock().unwrap();
+        let back = self.pass(Phase::Released, Phase::Working);
         self.bump();
-        if back {
-            self.tell(|_| Event::Resumed);
+        if back && let Some((tx, _)) = &*tell {
+            let _ = tx.send(Event::Resumed);
         }
     }
-    fn tell(&self, e: impl Fn(&str) -> Event) {
-        if let Some((tx, text)) = &*self.0.tell.lock().unwrap() {
-            let _ = tx.send(e(text));
+    fn pass(&self, from: Phase, to: Phase) -> bool {
+        self.0.phase.compare_exchange(from as u8, to as u8, Ordering::AcqRel, Ordering::Acquire).is_ok()
+    }
+    /// Arranca la tarea. Si el usuario tomó el control mientras se preparaba, lo sigue teniendo.
+    fn begin(&self, mode: Mode, tx: &UnboundedSender<Event>, text: String) {
+        let mut tell = self.0.tell.lock().unwrap();
+        if mode == Mode::Guide {
+            self.set(Phase::Guiding);
+        } else if self.phase() == Phase::Released {
+            let _ = tx.send(Event::Released { text: text.clone() });
+        } else {
+            self.set(Phase::Working);
         }
+        *tell = Some((tx.clone(), text));
+    }
+    /// Espera mientras el usuario tenga el control. Dice si hubo que esperar.
+    async fn wait_control(&self) -> bool {
+        let held = self.phase() == Phase::Released;
+        while self.phase() == Phase::Released {
+            let epoch = self.epoch();
+            if self.phase() == Phase::Released {
+                self.changed(epoch).await;
+            }
+        }
+        held
     }
     pub fn answer(&self, id: u64, yes: bool) {
         self.0.inbox.lock().unwrap().answer = Some((id, yes));
@@ -377,8 +402,7 @@ impl Agent {
             confirm_id: 0,
             busy: None,
         };
-        *h.0.tell.lock().unwrap() = Some((tx.clone(), loc.ui("released", &[])));
-        h.set(if cfg.mode == Mode::Guide { Phase::Guiding } else { Phase::Working });
+        h.begin(cfg.mode, tx, loc.ui("released", &[]));
         let (ok, text) = tokio::select! {
             biased;
             _ = h.0.stop.cancelled() => (false, String::new()),
@@ -442,11 +466,16 @@ impl Task<'_> {
             }
             if let Some(q) = quick {
                 self.loc = q.locale;
-                for a in &q.steps {
-                    match self.step(a, ready.as_ref(), true).await {
-                        Flow::End { ok, text } => return (ok, text),
-                        Flow::Replan => break,
-                        Flow::Next => {}
+                'steps: for a in &q.steps {
+                    loop {
+                        self.h.wait_control().await;
+                        match self.step(a, ready.as_ref(), true).await {
+                            Flow::End { ok, text } => return (ok, text),
+                            Flow::Next => break,
+                            Flow::Replan if self.pending() > 0 || self.h.stopped() => break 'steps,
+                            // El usuario tomó el control antes de que se hiciera: queda por hacer.
+                            Flow::Replan => {}
+                        }
                     }
                 }
                 if q.rest.is_none() && self.pending() == 0 {
@@ -491,10 +520,7 @@ impl Task<'_> {
         let mut ready = ready.filter(|_| self.history.is_empty());
         let mut idle = 0;
         for round in 0..self.cfg.max_steps {
-            if self.h.phase() == Phase::Released {
-                while self.h.phase() == Phase::Released {
-                    self.h.changed(self.h.epoch()).await;
-                }
+            if self.h.wait_control().await {
                 ready = None;
             }
             let epoch = self.h.epoch();
@@ -940,6 +966,9 @@ impl Task<'_> {
         let o = self.act(a, snap, false, &token).await;
         let (failed, soft) = (o.failed, o.soft);
         if let Some(why) = failed {
+            if direct && token.is_cancelled() {
+                return Flow::Replan;
+            }
             if direct {
                 return Flow::End {
                     ok: false,
@@ -1055,7 +1084,10 @@ impl Task<'_> {
         let app = snap.map_or("", |s| s.app.as_str());
         let detail = self.loc.ui("confirm_where", &[("action", &act), ("app", app)]);
         self.h.0.inbox.lock().unwrap().answer = None;
-        self.h.set(Phase::Confirming);
+        // Si el usuario acaba de tomar el control, no se le pregunta nada.
+        if ![Phase::Working, Phase::Guiding].into_iter().any(|p| self.h.pass(p, Phase::Confirming)) {
+            return Some(Flow::Replan);
+        }
         self.led.mark("confirm");
         self.send(Event::Confirm { id, risk, title: self.loc.ui(risk.ui_key(), &[]), detail: detail.clone() });
         let epoch = self.h.epoch();

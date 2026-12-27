@@ -2,6 +2,18 @@
 
 Every version has its changes in English and in Spanish. The app shows the ones in your language when it updates.
 
+## [0.1.1] - 2026-12-27
+
+### English
+
+- If you move the mouse or type while a task is starting, Benteveo now lets go. Before, it could miss it and keep the control.
+- A simple request that you interrupt is picked up when you say so. Before, it could say it was done without doing it.
+
+### Español
+
+- Si movés el mouse o escribís mientras una tarea arranca, Benteveo ahora suelta el control. Antes podía no darse cuenta y seguir.
+- Un pedido simple que interrumpís se retoma cuando le decís. Antes podía decir que estaba listo sin haberlo hecho.
+
 ## [0.1.0] - 2026-12-27
 
 ### English

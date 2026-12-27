@@ -190,7 +190,10 @@ async fn frenar_corta_ya_y_vacia_la_cola() {
     // En medio de una acción, con más en cola.
     let (m2, _) = server(&[(0, r#"{"do":[{"click":1},{"click":1},{"click":1}],"done":true}"#)]).await;
     let (b, f) = agent(Fake { screen: Mutex::new(screen(vec![el(1, Role::Row, "a")])), slow: Duration::from_millis(400), ..Default::default() });
-    for (ag, m) in [(a, m), (b, m2)] {
+    // En un pedido simple, sin modelo de por medio.
+    let (m3, _) = server(&[]).await;
+    let (c, g) = agent(Fake { screen: Mutex::new(screen(vec![el(1, Role::Row, "a")])), slow: Duration::from_millis(400), ..Default::default() });
+    for (ag, m, ask) in [(a, m, "elegí algo"), (b, m2, "elegí algo"), (c, m3, "abrí notas")] {
         let (tx, _rx) = unbounded_channel();
         let h = Handle::default();
         let h2 = h.clone();
@@ -199,12 +202,12 @@ async fn frenar_corta_ya_y_vacia_la_cola() {
             h2.stop();
             Instant::now()
         });
-        let r = ag.run("elegí algo", &cfg(m), &h, &tx, Instant::now(), None).await;
+        let r = ag.run(ask, &cfg(m), &h, &tx, Instant::now(), None).await;
         let took = at.await.unwrap().elapsed();
         assert!(r.stopped && !r.ok && took < Duration::from_millis(50), "{took:?}");
     }
     tokio::time::sleep(Duration::from_millis(500)).await;
-    assert!(f.did.lock().unwrap().is_empty());
+    assert!(f.did.lock().unwrap().is_empty() && g.did.lock().unwrap().is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -251,6 +254,53 @@ async fn avisa_que_solto_sin_esperar_a_la_app() {
     drop(tx);
     t.await.unwrap();
     assert!(r.ok && f.did.lock().unwrap().len() == 1, "{r:?}");
+}
+
+/// La app atiende al mouse desde que se manda el pedido, y preparar el modelo lleva un rato.
+#[tokio::test(flavor = "multi_thread")]
+async fn tomar_el_control_antes_de_que_arranque_tambien_vale() {
+    for (ask, want) in [("elegí algo", Action::Click(1)), ("abrí notas", Action::Open("Notas".into()))] {
+        let (m, _) = server(&[(0, r#"{"do":[{"click":1}],"done":true}"#)]).await;
+        let (a, f) = agent(Fake { screen: Mutex::new(screen(vec![el(1, Role::Row, "a")])), ..Default::default() });
+        let (tx, mut rx) = unbounded_channel();
+        let h = Handle::default();
+        assert!(h.release());
+        let (h2, f2) = (h.clone(), f.clone());
+        let t = tokio::spawn(async move {
+            until(&mut rx, |e| matches!(e, Event::Released { .. })).await;
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            assert!(f2.did.lock().unwrap().is_empty(), "actuó con el control del usuario");
+            h2.resume();
+            until(&mut rx, |e| matches!(e, Event::Resumed)).await;
+        });
+        let r = tokio::time::timeout(Duration::from_secs(5), a.run(ask, &cfg(m), &h, &tx, Instant::now(), None)).await.expect("quedó esperando");
+        drop(tx);
+        t.await.unwrap();
+        assert!(r.ok, "{ask}: {r:?}");
+        assert_eq!(*f.did.lock().unwrap(), vec![want]);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn un_pedido_simple_no_dice_listo_si_no_lo_hizo() {
+    let (m, _) = server(&[]).await;
+    let (a, f) = agent(Fake { screen: Mutex::new(screen(vec![el(1, Role::Row, "a")])), slow: Duration::from_millis(600), ..Default::default() });
+    let (tx, mut rx) = unbounded_channel();
+    let h = Handle::default();
+    let (h2, f2) = (h.clone(), f.clone());
+    let t = tokio::spawn(async move {
+        until(&mut rx, |e| matches!(e, Event::Cursor { .. })).await;
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        assert!(h2.release());
+        until(&mut rx, |e| matches!(e, Event::Released { .. })).await;
+        tokio::time::sleep(Duration::from_millis(700)).await;
+        assert!(f2.did.lock().unwrap().is_empty(), "siguió con el control del usuario");
+        h2.resume();
+    });
+    let r = tokio::time::timeout(Duration::from_secs(8), a.run("abrí notas", &cfg(m), &h, &tx, Instant::now(), None)).await.expect("quedó esperando");
+    t.await.unwrap();
+    assert!(r.ok, "{r:?}");
+    assert_eq!(*f.did.lock().unwrap(), vec![Action::Open("Notas".into())]);
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -308,7 +358,7 @@ async fn no_repite_lo_que_ya_escribio() {
 #[tokio::test(flavor = "multi_thread")]
 async fn si_la_pantalla_cambia_mientras_piensa_descarta_lo_pensado() {
     // La segunda respuesta llega tarde y habla de una pantalla que ya no es.
-    let (m, seen) = server(&[(0, r#"{"do":[{"click":1}],"done":false}"#), (120, r#"{"do":[{"click":2}],"done":true}"#), (0, r#"{"do":[{"click":9}],"done":true}"#)]).await;
+    let (m, seen) = server(&[(0, r#"{"do":[{"click":1}],"done":false}"#), (700, r#"{"do":[{"click":2}],"done":true}"#), (0, r#"{"do":[{"click":9}],"done":true}"#)]).await;
     // Con varios elementos: en una ventana casi vacía se espera quieto, sin adelantarse.
     let full = |last: Option<&str>| {
         let names = ["Ajustes", "Rojo"].into_iter().chain(last).chain(["Verde", "Negro", "Gris", "Rosa", "Violeta", "Blanco", "Marrón", "Celeste"]);

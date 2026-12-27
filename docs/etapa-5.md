@@ -51,6 +51,7 @@ Frenar hablando tardó 1,2 a 1,5 s, 4 de 4. En la corrida anterior, la primera f
 - **Un modelo que no contestaba dejaba la barra en «Pensando» para siempre.** Pasó en uso real, durante más de cuatro minutos. Ahora avisa que está tardando y corta a los 60 segundos.
 - **En macOS 15 y 26 la instalación fallaba al firmar.** Hasta macOS 26, `codesign` solo ve los llaveros de la lista de búsqueda. En macOS 27, donde se desarrolló, no pasa. Lo encontró la Action en una Mac limpia. Ahora se agrega el llavero propio mientras firma y la lista queda como estaba.
 - **El instalador se cortaba al bajar la versión en una terminal común.** El `sh` de macOS tomaba los puntos suspensivos como parte del nombre de una variable. Las pruebas no lo veían porque se salteaban la descarga. Ahora la prueba pasa por ahí y otra revisa que no vuelva a pasar en ningún script.
+- **Tomar el control justo cuando arrancaba una tarea se perdía (corregido en 0.1.1).** La app atiende al mouse desde que se manda el pedido, pero el arranque pisaba ese aviso. Lo mostró una Mac lenta de GitHub, donde una prueba falló después de publicar la 0.1.0. De paso, un pedido simple interrumpido ya no dice que está listo sin haberlo hecho.
 - Con ruido, el modelo que escucha a veces inventa «Gracias». Eso ya no cuenta como pedido.
 - El `curl` de macOS, con reintentos, termina bien aunque no haya bajado nada: el instalador seguía con un archivo vacío.
 - Dos procesos a la vez podían cortar una línea del registro.
