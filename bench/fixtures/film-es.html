@@ -1,0 +1,7 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Carnet de la biblioteca</title><style>body{font:18px/1.5 system-ui;width:600px;margin:0;color:#1d2433;background:#e9eef6}h1{font-size:38px;letter-spacing:-.02em;margin:0 0 6px}p{margin:0 0 26px;color:#4a5468}label{display:block;margin:0 0 18px;font-weight:600}input{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-weight:400;padding:11px 14px;border:1px solid #93a0b8;border-radius:8px;background:#fff;color:inherit}button{font:inherit;font-weight:600;padding:11px 20px;border:0;border-radius:8px;background:#2b4a8b;color:#fff}</style></head><body>
+<h1>Carnet de la biblioteca</h1><p>Podés llevarte hasta cinco libros por vez.</p>
+<form onsubmit="document.body.innerHTML='<h1>Solicitud recibida</h1><p>Tu carnet va a estar listo el jueves.</p>';return false">
+<label>Nombre completo <input name="name" autocomplete="off"></label><label>Ciudad <input name="city" autocomplete="off"></label><button>Enviar solicitud</button></form>
+<script>// Justo arriba de la barra, esté donde esté la ventana.
+document.body.style.padding=`${Math.max(20,424-(screenY+outerHeight-innerHeight))}px 0 0 ${screen.width/2-300-(screenX+outerWidth-innerWidth)}px`</script>
+</body></html>

@@ -1,0 +1,9 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Almacén del Sur</title><style>body{font:17px/1.5 system-ui;max-width:760px;margin:40px auto;padding:0 20px;color:#222}nav a{margin-right:16px}button,input,select{font:inherit;padding:8px 12px}li{margin:10px 0}label{display:block;margin:12px 0}</style></head><body>
+<nav><a href="tienda.html">Productos</a><a href="tienda.html#envios">Envíos</a><a href="tienda.html#contacto">Contacto</a></nav>
+<h1>Almacén del Sur</h1><div id="msg"></div><ul>
+<li>Yerba mate 1 kg, $4.800 <button aria-label="Comprar Yerba mate 1 kg" onclick="ok()">Comprar</button></li>
+<li>Dulce de leche 400 g, $3.200 <button aria-label="Comprar Dulce de leche 400 g" onclick="ok()">Comprar</button></li>
+<li>Alfajores x 6, $5.100 <button aria-label="Comprar Alfajores x 6" onclick="ok()">Comprar</button></li></ul>
+<h2 id="envios">Envíos</h2><p>Buenos Aires: $900.</p><p>Córdoba: $1.250.</p><p>Mendoza: $1.600.</p>
+<script>function ok(){document.getElementById('msg').innerHTML='<h2>Pedido confirmado</h2>'}</script>
+</body></html>

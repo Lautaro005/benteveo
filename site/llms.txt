@@ -1,0 +1,24 @@
+# Benteveo
+
+> A free, open source Mac app. You ask for something and it does it in front of you with a cursor you can see, or it shows you where to click. It works with models that run on your Mac and with outside ones.
+
+- Platform: macOS 14 or later. Tested on Apple silicon.
+- License: Apache 2.0. Models are not included and have their own licenses.
+- Install: `{{command}}`. It builds the app on the user's Mac from the published source code and asks before downloading any tool.
+- It always asks for confirmation before sending, publishing, buying, deleting, installing, changing an account or using the terminal. The app's code enforces it, not the model.
+- It never reads or fills in passwords. Password managers and a list of banks are blocked from the start.
+- No account and no telemetry. With a model on the Mac, nothing it sees leaves the computer.
+- App languages: English, Spanish, Portuguese, French, Italian and German.
+
+## Docs
+
+- [Guide]({{url}}docs.md): install, choose a model, ask, stop, talk, update and uninstall
+- [Guía en español]({{url}}es/docs.md)
+- [Changelog]({{url}}changelog.html)
+- [Privacy policy]({{url}}privacy.html)
+- [Security policy]({{url}}security.html)
+
+## Code
+
+- [Source code]({{repo}})
+- [Install script]({{url}}install.sh)

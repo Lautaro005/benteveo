@@ -1,0 +1,106 @@
+<!doctype html><html lang="es" ><meta charset="utf-8"><title>Benteveo: dirección visual</title><style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+:root{color-scheme:light;--field:#d9dbd9;--brow:#fcfcfb;--brow2:#f0f1ef;--ink:#151615;--soft:#5b5e5a;--line:#15161518;--mask:#151615;--mask2:#2a2c2a;--on:#f6f7f5;--onsoft:#a9ada7;--chest:#fbcb18;--onchest:#151615;--edge:#1516151f;--sh:0 1px 2px #1516151f,0 14px 34px -10px #15161547}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--field:#3a3d3b;--brow:#262826;--brow2:#323532;--ink:#f3f4f1;--soft:#b0b4ae;--line:#ffffff1c;--mask:#101110;--mask2:#2a2c2a;--on:#f6f7f5;--onsoft:#a9ada7;--chest:#fbcb18;--onchest:#151615;--edge:#ffffff2b;--sh:0 1px 2px #0006,0 16px 38px -10px #000a}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--field);font:400 14px/1.45 Archivo,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;padding:56px;width:1480px}
+.sheet{display:grid;grid-template-columns:600px 712px;gap:48px 56px;align-items:start}
+.col{display:grid;gap:34px}
+.i{width:20px;height:20px;fill:currentColor;flex:none}
+button{font:inherit;font-weight:550;border:0;border-radius:9px;padding:0 14px;height:34px;color:inherit;background:var(--mask2);white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+/* la cabeza del pájaro: ceja, antifaz, pecho */
+.bird{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px var(--edge),var(--sh)}
+.brow{background:var(--brow);color:var(--ink)}
+.mask{background:var(--mask);color:var(--on)}
+.chest{background:var(--chest);color:var(--onchest)}
+.bar .brow{padding:16px 18px 17px;font-size:15px}
+.bar .mask{height:56px;display:flex;align-items:center;gap:12px;padding:0 11px 0 17px}
+.bar .in{flex:1;font-size:17px;color:var(--onsoft)}
+.bar .in b{color:var(--on);font-weight:400}
+.bar .chest{height:5px}
+.bar .chest.on{height:42px;display:flex;align-items:center;gap:10px;padding:0 7px 0 17px;font-weight:600;font-size:15px}
+.bar .chest.on span{flex:1}
+.eye{color:var(--chest)}
+.go{background:var(--chest);color:var(--onchest);width:34px;padding:0;justify-content:center}
+.stop{background:var(--mask);color:var(--on);height:28px;padding:0 12px;border-radius:9px}
+.ctx{width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--on) 0 31%,#ffffff33 31% 100%);-webkit-mask:radial-gradient(circle,#0000 5.5px,#000 6px)}
+.ask h3{font-size:17px;font-weight:650;font-stretch:108%}
+.ask p{color:var(--soft);margin:2px 0 14px}
+.ask .r{display:flex;gap:8px;justify-content:flex-end}
+.quiet{background:var(--brow2);color:var(--ink)}
+.give{background:var(--chest);color:var(--onchest)}
+/* walkthrough */
+.walk{width:712px}
+.walk .brow.top{padding:38px 40px 30px;min-height:196px;display:flex;flex-direction:column;justify-content:flex-end}
+.walk h1{font-size:40px;line-height:1.06;font-weight:700;font-stretch:112%;letter-spacing:-.018em;text-wrap:balance}
+.walk .top p{font-size:16px;color:var(--soft);margin-top:12px;max-width:56ch}
+.walk .mask{padding:26px 40px;display:flex;align-items:center;gap:18px;min-height:112px}
+.walk .mask .t{flex:1}
+.walk .mask strong{font-size:18px;font-weight:600;display:block}
+.walk .mask small{font-size:14px;color:var(--onsoft)}
+.walk .mask button{height:40px;padding:0 18px;font-size:15px}
+.walk .foot{padding:17px 40px 18px;display:flex;gap:22px;color:var(--soft);font-size:14px}
+.walk .foot b{color:var(--ink);font-weight:650}
+.walk .foot s{text-decoration:none;opacity:1;display:inline-flex;gap:5px;align-items:center}
+.walk .foot .i{width:15px;height:15px}
+.strip{height:6px}
+/* demo */
+.stage{position:relative;height:196px;padding:0!important;min-height:0}
+/* configuración */
+.set{width:712px;display:grid;grid-template-columns:178px 1fr}
+.set nav{background:var(--mask);color:var(--onsoft);padding:46px 10px 16px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.set nav a{padding:7px 12px;border-radius:9px}
+.set nav a.on{background:var(--mask2);color:var(--on);font-weight:600}
+.set main{background:var(--brow);padding:26px 28px 24px}
+.set h2{font-size:26px;font-weight:700;font-stretch:112%;letter-spacing:-.012em;margin-bottom:18px}
+.set h4{font-size:15px;font-weight:650;display:flex;align-items:baseline;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.set h4 span{font-weight:400;color:var(--soft);font-size:14px;flex:1}
+.m{display:grid;grid-template-columns:1fr auto 36px;gap:14px;align-items:center;padding:9px 0}
+.m:last-of-type{padding-bottom:16px}
+.m b{font-weight:550;font-size:15px;display:block}
+.m small{font-size:13px;color:var(--soft);display:block}
+.caps{display:flex;gap:7px;color:var(--soft)}.caps .i{width:18px;height:18px}
+.sw{width:36px;height:22px;border-radius:11px;background:var(--soft);position:relative;opacity:.55}
+.sw::after{content:"";position:absolute;inset:3px auto 3px 3px;width:16px;border-radius:50%;background:var(--brow)}
+.sw.on{background:var(--ink);opacity:1}.sw.on::after{left:17px}
+.p{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.p div{flex:1}.p b{font-weight:650;font-size:15px}.p small{font-size:13px;color:var(--soft);display:block}
+.p button,.set .quiet{height:30px;padding:0 12px;background:var(--brow2);color:var(--ink);font-size:14px}
+/* ícono y cursor */
+.marks{display:flex;align-items:center;gap:22px}
+.marks .ico{filter:drop-shadow(0 6px 12px #15161540)}
+.tray{color:var(--ink);line-height:0}
+.cur{display:flex;align-items:flex-start;margin-left:6px}
+.cur svg{filter:drop-shadow(0 2px 3px #15161566)}
+.cur span{margin:22px 0 0 -4px;background:#151615;color:#f6f7f5;font-weight:550;font-size:13.5px;padding:4px 11px 5px;border-radius:9px;box-shadow:0 0 0 1px #ffffff24}
+/* color y letra */
+.key{display:grid;grid-template-columns:150px 1fr;gap:4px 18px;align-items:center;font-size:14px}
+.key i{height:44px;border-radius:9px;box-shadow:0 0 0 1px var(--edge)}
+.key p{color:var(--ink)}.key p b{font-weight:650}
+</style><body><div class="sheet">
+<div class="col">
+<section class="bird bar"><div class="mask"><svg class="i eye" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M251,123.13c-.37-.81-9.13-20.26-28.48-39.61C196.63,57.67,164,44,128,44S59.37,57.67,33.51,83.52C14.16,102.87,5.4,122.32,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212s68.63-13.66,94.48-39.51c19.36-19.35,28.12-38.79,28.49-39.61A12.08,12.08,0,0,0,251,123.13Zm-46.06,33C183.47,177.27,157.59,188,128,188s-55.47-10.73-76.91-31.88A130.36,130.36,0,0,1,29.52,128,130.45,130.45,0,0,1,51.09,99.89C72.54,78.73,98.41,68,128,68s55.46,10.73,76.91,31.89A130.36,130.36,0,0,1,226.48,128,130.45,130.45,0,0,1,204.91,156.12ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z"/></svg><span class="in">¿Qué hago?</span><button>Mostrame dónde</button><button class="go" aria-label="Enviar"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"/></svg></button></div><div class="chest"></div></section>
+<section class="bird bar"><div class="mask"><svg class="i eye" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M251,123.13c-.37-.81-9.13-20.26-28.48-39.61C196.63,57.67,164,44,128,44S59.37,57.67,33.51,83.52C14.16,102.87,5.4,122.32,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212s68.63-13.66,94.48-39.51c19.36-19.35,28.12-38.79,28.49-39.61A12.08,12.08,0,0,0,251,123.13Zm-46.06,33C183.47,177.27,157.59,188,128,188s-55.47-10.73-76.91-31.88A130.36,130.36,0,0,1,29.52,128,130.45,130.45,0,0,1,51.09,99.89C72.54,78.73,98.41,68,128,68s55.46,10.73,76.91,31.89A130.36,130.36,0,0,1,226.48,128,130.45,130.45,0,0,1,204.91,156.12ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z"/></svg><span class="in">Sumá o cambiá algo</span><span class="ctx"></span></div><div class="chest on"><span>Tocando Nueva carpeta</span><button class="stop">Frenar</button></div></section>
+<section class="bird bar"><div class="brow">Listo: la carpeta Impuestos quedó en Benteveo-prueba.</div><div class="mask"><svg class="i eye" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M251,123.13c-.37-.81-9.13-20.26-28.48-39.61C196.63,57.67,164,44,128,44S59.37,57.67,33.51,83.52C14.16,102.87,5.4,122.32,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212s68.63-13.66,94.48-39.51c19.36-19.35,28.12-38.79,28.49-39.61A12.08,12.08,0,0,0,251,123.13Zm-46.06,33C183.47,177.27,157.59,188,128,188s-55.47-10.73-76.91-31.88A130.36,130.36,0,0,1,29.52,128,130.45,130.45,0,0,1,51.09,99.89C72.54,78.73,98.41,68,128,68s55.46,10.73,76.91,31.89A130.36,130.36,0,0,1,226.48,128,130.45,130.45,0,0,1,204.91,156.12ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z"/></svg><span class="in">¿Qué hago?</span><button>Mostrame dónde</button><button class="go" aria-label="Enviar"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"/></svg></button></div><div class="chest"></div></section>
+<section class="bird bar"><div class="brow ask"><h3>Voy a borrar algo</h3><p>Mover «apuntes.txt» a la papelera, en Finder</p><div class="r"><button class="quiet">No</button><button class="give">Hacerlo</button></div></div><div class="mask"><svg class="i eye" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M251,123.13c-.37-.81-9.13-20.26-28.48-39.61C196.63,57.67,164,44,128,44S59.37,57.67,33.51,83.52C14.16,102.87,5.4,122.32,5,123.13a12.08,12.08,0,0,0,0,9.75c.37.82,9.13,20.26,28.49,39.61C59.37,198.34,92,212,128,212s68.63-13.66,94.48-39.51c19.36-19.35,28.12-38.79,28.49-39.61A12.08,12.08,0,0,0,251,123.13Zm-46.06,33C183.47,177.27,157.59,188,128,188s-55.47-10.73-76.91-31.88A130.36,130.36,0,0,1,29.52,128,130.45,130.45,0,0,1,51.09,99.89C72.54,78.73,98.41,68,128,68s55.46,10.73,76.91,31.89A130.36,130.36,0,0,1,226.48,128,130.45,130.45,0,0,1,204.91,156.12ZM128,84a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,84Zm0,64a20,20,0,1,1,20-20A20,20,0,0,1,128,148Z"/></svg><span class="in">Sumá o cambiá algo</span><span class="ctx"></span></div><div class="chest on"><span>Espero tu OK</span><button class="stop">Frenar</button></div></section>
+<section class="key">
+<i style="background:var(--brow)"></i><p><b>Ceja.</b> Lo que Benteveo te dice o te pregunta.</p>
+<i style="background:var(--mask)"></i><p><b>Antifaz.</b> Donde escribís y elegís vos.</p>
+<i style="background:var(--chest)"></i><p><b>Pecho.</b> Está mirando, tiene el control o ese botón se lo da.</p>
+</section>
+<section class="marks"><svg class="ico" viewBox="0 0 100 100" width="104" height="104"><clipPath id="c1"><rect width="100" height="100" rx="23"/></clipPath><g clip-path="url(#c1)"><path fill="#fcfcfb" d="M0 0h100v100H0z"/><path fill="#151615" d="M0 23h100v35H0z"/><path fill="#fbcb18" d="M0 58h100v42H0z"/></g><circle cx="64" cy="40.5" r="9.5" fill="#fcfcfb"/><circle cx="66" cy="40.5" r="5" fill="#151615"/></svg><svg class="ico" viewBox="0 0 100 100" width="40" height="40"><clipPath id="c2"><rect width="100" height="100" rx="23"/></clipPath><g clip-path="url(#c2)"><path fill="#fcfcfb" d="M0 0h100v100H0z"/><path fill="#151615" d="M0 23h100v35H0z"/><path fill="#fbcb18" d="M0 58h100v42H0z"/></g><circle cx="64" cy="40.5" r="9.5" fill="#fcfcfb"/><circle cx="66" cy="40.5" r="5" fill="#151615"/></svg><span class="tray"><svg viewBox="0 0 22 22" width="26" height="26"><path fill="currentColor" fill-rule="evenodd" d="M2 7.5h18v7H2zM14 8.7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6z"/><path fill="currentColor" d="M4.6 3.5h12.8a2.6 2.6 0 0 1 2.6 2.6H2a2.6 2.6 0 0 1 2.6-2.6zM2 15.9h18a2.6 2.6 0 0 1-2.6 2.6H4.6A2.6 2.6 0 0 1 2 15.9z" opacity=".45"/></svg></span><div class="cur"><svg viewBox="-4 -4 36 38" width="36" height="38"><path d="M0 0L8 28L13.6 16.8L26 11.8Z" fill="#fbcb18" stroke="#1516153d" stroke-width="6.4" stroke-linejoin="round"/><path d="M0 0L8 28L13.6 16.8L26 11.8Z" fill="#fbcb18" stroke="#fff" stroke-width="4.4" stroke-linejoin="round"/><path d="M0 0L8 28L13.6 16.8L26 11.8Z" fill="#fbcb18" stroke="#fbcb18" stroke-width="1" stroke-linejoin="round"/></svg><span>Tocando Nueva carpeta</span></div></section>
+</div>
+<div class="col">
+<section class="bird walk"><div class="brow top"><h1>Dejame ver los botones y tocarlos</h1><p>Es el permiso de Accesibilidad. Sin él no puedo hacer nada en tus apps. Las contraseñas y las apps de bancos quedan afuera siempre.</p></div>
+<div class="mask"><div class="t"><strong>Accesibilidad</strong><small>Activá Benteveo en la lista y volvé: sigo solo desde acá.</small></div><button class="give">Abrir Ajustes</button></div><div class="brow foot"><s><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>Idioma</s><s><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>Cómo trabaja</s><b>Permisos</b><s>Modelo</s><s>Frenar</s><s>Primera tarea</s></div></section>
+<section class="bird set"><nav><a>General</a><a class="on">Modelos</a><a>Voz</a><a>Comportamiento</a><a>Memoria</a><a>Permisos</a><a>Privacidad</a><a>Acerca de</a></nav>
+<main><h2>Modelos</h2>
+<h4>App Llama<span>Conectada</span></h4>
+<div class="m"><div><b>Nemotron 3.5 Bolt E4B</b><small>En uso. Primera acción en 0,96 s</small></div><span class="caps"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></svg></span><span class="sw on"></span></div>
+<div class="m"><div><b>Qwen3.5 4B</b><small>Todavía no lo probé en esta Mac</small></div><button class="quiet">Probar</button><span class="sw on"></span></div>
+<div class="m"><div><b>LFM3 Omni 2B</b><small>Primera acción en 0,75 s, acierta menos</small></div><span class="caps"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z"/></svg><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/></svg><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></svg></span><span class="sw"></span></div>
+<div class="p"><div><b>Ollama</b><small>Está instalado, pero apagado</small></div><button>Abrir Ollama</button></div>
+<div class="p"><div><b>Claude Code</b><small>Usa tu cuenta. Le manda lo que hay en pantalla a Anthropic</small></div><button>Conectar</button></div>
+<div class="p" style="padding-bottom:0"><div><b>Gemini</b><small>Falta la clave</small></div><button>Agregar clave</button></div>
+</main></section>
+</div></div></body></html>

@@ -1,0 +1,207 @@
+.walk {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+main {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.drag {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 40px;
+  z-index: 1;
+}
+.top {
+  display: flex;
+  flex-direction: column;
+  padding: 56px 40px 34px;
+  overflow: auto;
+}
+/* Abajo cuando sobra lugar; si falta, empieza por el título y se puede bajar. */
+.say {
+  margin-top: auto;
+}
+h1 {
+  font-size: 40px;
+  line-height: 1.07;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+/* El foco va al título para que un lector de pantalla lo lea: no hace falta marcarlo. */
+h1:focus-visible {
+  outline: none;
+}
+.say p {
+  font-size: 17px;
+  color: var(--soft);
+  margin-top: 13px;
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+/* Dónde corre el modelo y quién ve los datos. */
+.where {
+  margin-top: 20px;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.where dt {
+  font-weight: 650;
+}
+.where dd {
+  margin: 2px 0 12px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.where dd:last-child {
+  margin-bottom: 0;
+}
+@media (max-height: 590px) {
+  .top:has(.where) {
+    padding: 44px 40px 24px;
+  }
+  .say:has(.where) h1 {
+    font-size: 32px;
+  }
+  .where {
+    margin-top: 14px;
+    font-size: 14px;
+  }
+}
+/* Pasa una sola vez: cada paso entra suave para que se note que cambió. */
+.say {
+  transition: opacity 260ms var(--out), transform 260ms var(--out);
+}
+@starting-style {
+  .say {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .say {
+    transition-property: opacity;
+  }
+}
+.do {
+  min-height: 132px;
+  display: grid;
+  align-items: center;
+  padding: 24px 40px;
+}
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+}
+.act > :first-child:not(:only-child) {
+  margin-right: auto;
+}
+/* El botón para seguir está siempre en el mismo lugar. */
+.act > .b:only-child {
+  margin-left: auto;
+}
+.do .b {
+  min-height: 40px;
+  padding: 0 18px;
+}
+.do .rec .b {
+  background: var(--mask2);
+}
+.do > .act > .b:not(.give) {
+  background: var(--on);
+  color: var(--mask);
+}
+.do .link {
+  color: var(--onsoft);
+  min-height: 40px;
+}
+.do .link:hover {
+  color: var(--on);
+}
+.t {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.t strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.t small {
+  display: block;
+  font-size: 14px;
+  color: var(--onsoft);
+}
+.rec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.rec .error {
+  flex-basis: 100%;
+  color: var(--on);
+}
+.do .seg label {
+  min-height: 36px;
+  padding: 0 18px;
+}
+/* Con muchas opciones van en dos filas, y el botón para seguir no se mueve. */
+.do .seg:has(label:nth-of-type(5)) {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+}
+.stops {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stops li {
+  padding: 9px 15px;
+  border-radius: var(--r2);
+  background: var(--mask2);
+  font-weight: 550;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.stops li[data-on] {
+  background: var(--chest);
+  color: var(--onchest);
+}
+.walk nav {
+  padding: 12px 32px 14px;
+}
+.walk nav ol {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+.walk nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--r2);
+  font-size: 14px;
+  color: var(--soft);
+}
+.walk nav button[aria-current] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.walk nav button:hover:not(:disabled) {
+  color: var(--ink);
+}

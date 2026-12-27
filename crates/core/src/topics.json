@@ -1,0 +1,13 @@
+{
+  "music": ["com.spotify.client", "com.apple.music", "com.tidal.desktop", "com.deezer.deezer-desktop", "com.github.th-ch.youtube-music", "com.amazon.music"],
+  "notes": ["com.apple.notes", "net.shinyfrog.bear", "md.obsidian", "notion.id", "com.evernote.evernote", "com.agiletortoise.drafts-osx", "com.microsoft.onenote.mac", "com.lukilabs.lukiapp", "com.logseq.logseq"],
+  "mail": ["com.apple.mail", "com.microsoft.outlook", "com.readdle.smartemail-mac", "com.readdle.sparkdesktop", "com.superhuman.electron", "org.mozilla.thunderbird", "it.bloop.airmail2"],
+  "web": ["com.apple.safari", "com.google.chrome", "org.mozilla.firefox", "com.brave.browser", "company.thebrowser.browser", "company.thebrowser.dia", "com.microsoft.edgemac", "com.operasoftware.opera", "com.vivaldi.vivaldi", "com.duckduckgo.macos.browser", "com.kagi.kagimacos"],
+  "chat": ["com.apple.mobilesms", "net.whatsapp.whatsapp", "com.tinyspeck.slackmacgap", "com.hnc.discord", "ru.keepcoder.telegram", "com.microsoft.teams2", "org.whispersystems.signal-desktop"],
+  "calendar": ["com.apple.ical", "com.flexibits.fantastical2.mac", "notion.calendar", "com.busymac.busycal3"],
+  "docs": ["com.microsoft.word", "com.apple.iwork.pages", "org.libreoffice.script"],
+  "sheets": ["com.microsoft.excel", "com.apple.iwork.numbers"],
+  "photos": ["com.apple.photos", "com.adobe.lightroomcc", "com.pixelmatorteam.pixelmator.x"],
+  "code": ["com.microsoft.vscode", "com.apple.dt.xcode", "dev.zed.zed", "com.todesktop.230313mzl4w4u92", "com.sublimetext.4", "com.jetbrains.intellij"],
+  "maps": ["com.apple.maps"]
+}

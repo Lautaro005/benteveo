@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Benteveo",
+  "version": "0.1.0",
+  "identifier": "app.benteveo",
+  "build": { "frontendDist": "../dist", "beforeBuildCommand": "npm run build" },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "bar", "title": "Benteveo", "width": 600, "height": 60, "visible": false, "decorations": false, "transparent": true, "resizable": false,
+        "alwaysOnTop": true, "skipTaskbar": true, "shadow": false, "acceptFirstMouse": true, "focus": false
+      }
+    ],
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost" }
+  },
+  "bundle": { "active": true, "targets": ["app"], "icon": ["icons/icon.icns", "icons/icon.png"], "category": "Productivity", "macOS": {
+      "minimumSystemVersion": "14.0",
+      "files": {
+        "Resources/en.lproj/InfoPlist.strings": "lproj/en.strings",
+        "Resources/es.lproj/InfoPlist.strings": "lproj/es.strings",
+        "Resources/pt.lproj/InfoPlist.strings": "lproj/pt.strings",
+        "Resources/fr.lproj/InfoPlist.strings": "lproj/fr.strings",
+        "Resources/it.lproj/InfoPlist.strings": "lproj/it.strings",
+        "Resources/de.lproj/InfoPlist.strings": "lproj/de.strings"
+      }
+    }
+  }
+}

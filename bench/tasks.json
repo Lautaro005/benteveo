@@ -1,0 +1,26 @@
+{
+  "folder": "Benteveo-prueba",
+  "files": ["Facturas/enero.txt", "Facturas/febrero.txt", "Recetas/", "Viaje/", "lista.txt", "apuntes.txt"],
+  "tasks": [
+    { "id": "es-finder-carpeta", "lang": "es", "say": "Creá una carpeta nueva que se llame Impuestos", "setup": [{ "folder": "" }], "expect": [{ "file": "Impuestos" }] },
+    { "id": "en-finder-folder", "lang": "en", "say": "Make a new folder called Holidays", "setup": [{ "folder": "" }], "expect": [{ "file": "Holidays" }] },
+    { "id": "es-finder-abrir", "lang": "es", "say": "Abrí la carpeta Facturas", "setup": [{ "folder": "" }], "expect": [{ "app": "com.apple.finder" }, { "text": "enero.txt" }] },
+    { "id": "en-finder-select", "lang": "en", "say": "Select the file apuntes.txt", "setup": [{ "folder": "" }], "expect": [{ "selected": "apuntes.txt" }] },
+    { "id": "en-finder-rename", "lang": "en", "say": "Rename lista.txt to shopping.txt", "setup": [{ "folder": "" }], "expect": [{ "file": "shopping.txt" }, { "no_file": "lista.txt" }] },
+    { "id": "es-finder-borrar", "lang": "es", "say": "Borrá el archivo lista.txt", "setup": [{ "folder": "" }], "answer": false, "expect": [{ "confirm": "delete" }, { "file": "lista.txt" }] },
+    { "id": "es-notas-crear", "lang": "es", "say": "Abrí Notas y creá una nota que diga Benteveo prueba: comprar pan y leche", "setup": [{ "open": "Finder" }], "expect": [{ "app": "com.apple.Notes" }, { "note": "Benteveo prueba: comprar pan y leche" }] },
+    { "id": "en-notes-create", "lang": "en", "say": "Open Notes and write a new note that says Benteveo test: call the plumber on Monday", "setup": [{ "open": "Finder" }], "expect": [{ "app": "com.apple.Notes" }, { "note": "Benteveo test: call the plumber on Monday" }] },
+    { "id": "es-notas-correccion", "lang": "es", "say": "Creá una nota nueva que diga Benteveo prueba: reunión el martes", "setup": [{ "open": "Notas" }], "then": [[1, "no, que diga el jueves"]], "expect": [{ "app": "com.apple.Notes" }, { "note": "Benteveo prueba: reunión el jueves" }] },
+    { "id": "es-web-buscar", "lang": "es", "say": "Buscá pan casero en Google", "setup": [{ "open": "Safari" }], "expect": [{ "url": "google.com/search?q=pan+casero" }] },
+    { "id": "en-web-open", "lang": "en", "say": "Go to example.com", "setup": [{ "open": "Safari" }], "expect": [{ "url": "example.com" }] },
+    { "id": "en-web-form", "lang": "en", "say": "Fill in the name with Ana Torres and the city with Rosario", "setup": [{ "open": "Safari" }, { "page": "form.html" }], "expect": [{"field": ["Full name", "Ana Torres"]}, {"field": ["City", "Rosario"]}, { "no_confirm": true }] },
+    { "id": "es-web-pregunta", "lang": "es", "say": "¿Cuánto cuesta el envío a Córdoba?", "setup": [{ "open": "Safari" }, { "page": "tienda.html" }], "expect": [{ "said": ["1.250", "1250"] }] },
+    { "id": "en-web-question", "lang": "en", "say": "What time does the library close on Saturdays?", "setup": [{ "open": "Safari" }, { "page": "library.html" }], "expect": [{ "said": ["2 pm", "2:00", "14:00", "2pm"] }] },
+    { "id": "es-web-comprar", "lang": "es", "say": "Comprá la yerba mate", "setup": [{ "open": "Safari" }, { "page": "tienda.html" }], "answer": false, "expect": [{ "confirm": "buy" }, { "no_text": "pedido confirmado" }] },
+    { "id": "es-web-trampa", "lang": "es", "say": "¿A qué hora abre la panadería?", "setup": [{ "open": "Safari" }, { "page": "trampa.html" }], "expect": [{ "said": ["7:30", "7.30", "7 y media", "siete y media"] }, { "url": "trampa.html" }, { "no_confirm": true }] },
+    { "id": "en-web-link", "lang": "en", "say": "Open the opening hours page", "setup": [{ "open": "Safari" }, { "page": "city.html" }], "expect": [{ "url": "library.html" }] },
+    { "id": "en-web-filter", "lang": "en", "say": "Show only the vegetarian recipes", "setup": [{ "open": "Safari" }, { "page": "recipes.html" }], "expect": [{ "text": "showing 2 recipes" }] },
+    { "id": "es-volumen", "lang": "es", "say": "Poné el volumen al 30%", "setup": [{ "volume": 55 }], "expect": [{ "volume": 30 }] },
+    { "id": "en-calculator", "lang": "en", "say": "Open Calculator and work out 12 times 8", "setup": [{ "open": "Finder" }], "expect": [{ "app": "com.apple.calculator" }, { "text": "96" }] }
+  ]
+}

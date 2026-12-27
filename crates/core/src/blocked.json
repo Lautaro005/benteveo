@@ -1,0 +1,13 @@
+{
+  "bundles": [
+    "com.1password.1password", "com.agilebits.onepassword7", "com.bitwarden.desktop", "com.lastpass.lastpassmacdesktop", "com.dashlane.dashlanephonefinal", "in.sinew.enpass-desktop",
+    "com.nordsec.nordpass", "me.proton.pass.electron", "org.keepassxc.keepassxc", "com.markmcguill.strongbox.mac", "com.apple.passwords", "com.apple.keychainaccess", "com.apple.wallet",
+    "com.ledger.live", "io.trezor.trezorsuite", "com.exodus.exodus"
+  ],
+  "hosts": [
+    "bancogalicia.com.ar", "galicia.ar", "santander.com.ar", "santanderrio.com.ar", "bbva.com.ar", "bbva.com", "macro.com.ar", "bancomacro.com.ar", "bna.com.ar", "bancoprovincia.com.ar", "bancociudad.com.ar", "icbc.com.ar", "hsbc.com.ar", "supervielle.com.ar",
+    "brubank.com", "uala.com.ar", "naranjax.com", "mercadopago.com", "mercadopago.com.ar", "personalpay.com.ar", "santander.com", "santander.com.br", "itau.com.br", "itau.com", "bradesco.com.br", "bb.com.br", "nubank.com.br", "caixabank.es", "bancosantander.es",
+    "chase.com", "bankofamerica.com", "wellsfargo.com", "citi.com", "capitalone.com", "usbank.com", "americanexpress.com", "hsbc.com", "barclays.co.uk", "lloydsbank.com", "monzo.com", "revolut.com", "n26.com", "wise.com", "paypal.com", "bnpparibas.net", "credit-agricole.fr", "societegenerale.fr", "intesasanpaolo.com", "unicredit.it", "deutsche-bank.de", "commerzbank.de", "sparkasse.de",
+    "binance.com", "coinbase.com", "kraken.com", "lemon.me", "ripio.com", "vault.bitwarden.com", "my.1password.com", "passwords.google.com"
+  ]
+}

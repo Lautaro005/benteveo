@@ -1,0 +1,400 @@
+.set {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+}
+/* Las tres luces de la ventana van sobre el antifaz. */
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 52px 10px 16px;
+}
+nav button {
+  color: var(--onsoft);
+  text-align: left;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r2);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+nav button[aria-current],
+nav button[aria-current]:hover {
+  background: var(--mask2);
+  color: var(--on);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  nav button:hover {
+    color: var(--on);
+  }
+}
+main {
+  position: relative;
+  padding: 30px 34px 36px;
+}
+.drag {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 28px;
+}
+main h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.012em;
+  margin-bottom: 14px;
+}
+h2 {
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 650;
+  font-stretch: 106%;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+section {
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--line);
+}
+main > h1 + section {
+  border-top: 0;
+  padding-top: 4px;
+}
+section > p,
+section > .link {
+  max-width: 62ch;
+  margin-top: 8px;
+}
+section > h2 + p {
+  margin-top: 2px;
+}
+section > .b,
+section > .f {
+  margin-top: 12px;
+}
+.soft,
+small {
+  color: var(--soft);
+}
+small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+strong {
+  font-weight: 550;
+}
+.error,
+small.error {
+  color: var(--bad);
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 7px 0;
+}
+.line > :first-child {
+  flex: 1;
+  min-width: 0;
+  padding-right: 14px;
+}
+.line > :first-child small {
+  max-width: 46ch;
+}
+.line > select.f {
+  width: 264px;
+}
+.state {
+  color: var(--soft);
+  font-weight: 550;
+}
+.rec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.rec .error {
+  flex-basis: 100%;
+  text-align: right;
+}
+/* Algo que hay que leer o completar antes de seguir. */
+.note {
+  margin: 6px 0 12px;
+  padding: 14px 16px;
+  border-radius: var(--r2);
+  background: var(--brow2);
+}
+.note p {
+  max-width: 62ch;
+}
+.note .b {
+  background: var(--brow);
+}
+.note .b.give {
+  background: var(--chest);
+}
+.note:not(.form) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+/* Qué sale de esta compu: se lee de arriba abajo, sin nada al costado. */
+.note.leaves {
+  display: block;
+}
+.leaves strong + p {
+  margin-top: 6px;
+}
+.gets {
+  margin-top: 6px;
+}
+.gets + .gets {
+  margin-top: 16px;
+}
+.gets p + p {
+  margin-top: 6px;
+}
+.gets ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  max-width: 62ch;
+}
+.gets li + li {
+  margin-top: 4px;
+}
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+.form {
+  display: grid;
+  gap: 6px;
+}
+.form label,
+.inline label {
+  font-weight: 550;
+}
+.form .answers {
+  width: 100%;
+  margin-top: 8px;
+}
+.form .answers .link {
+  margin-right: auto;
+}
+.inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 8px;
+  margin-top: 14px;
+}
+.inline label,
+.inline p {
+  grid-column: 1 / -1;
+}
+/* Proveedores y modelos */
+.provider {
+  padding: 4px 0;
+}
+.provider + .provider {
+  border-top: 1px solid var(--line);
+}
+.model {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 6px 0 8px 14px;
+}
+.model > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.model strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model[data-off] strong {
+  color: var(--soft);
+}
+.caps {
+  display: flex;
+  gap: 8px;
+  color: var(--soft);
+}
+/* Lo que sabe del usuario */
+section:focus {
+  outline: none;
+}
+.facts {
+  list-style: none;
+  padding: 0;
+  margin-top: 6px;
+}
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 0;
+}
+.facts li > div {
+  flex: 1;
+  min-width: 0;
+  padding-right: 14px;
+  overflow-wrap: anywhere;
+}
+.facts p::first-letter {
+  text-transform: uppercase;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--soft);
+  border-radius: var(--r2);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon:hover {
+    color: var(--ink);
+    background: var(--brow2);
+  }
+}
+.edit {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px 8px;
+}
+.edit p {
+  grid-column: 1 / -1;
+}
+/* Bloqueados y registro */
+.tags {
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tags li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: var(--r2);
+  background: var(--brow2);
+  padding-left: 11px;
+  font-size: 14px;
+}
+.tags span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tags button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--soft);
+  border-radius: var(--r2);
+}
+.tags button:hover {
+  color: var(--ink);
+}
+.log {
+  list-style: none;
+  padding: 0;
+  margin-top: 6px;
+}
+.log li {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+}
+.log time {
+  color: var(--soft);
+  font-size: 14px;
+}
+.log span {
+  overflow-wrap: anywhere;
+}
+/* Actualizaciones */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 6px;
+}
+.news ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+}
+.news p + ul {
+  margin-top: 4px;
+}
+.fresh {
+  gap: 10px;
+}
+.going {
+  display: grid;
+  gap: 8px;
+}
+progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--brow3);
+}
+progress::-webkit-progress-bar {
+  background: var(--brow3);
+}
+progress::-webkit-progress-value {
+  background: var(--ink);
+}
+.command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.command code {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: var(--brow3);
+  font: 13px/1.45 ui-monospace, Menlo, monospace;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.line + .news {
+  margin-bottom: 12px;
+}

@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Cada parte corre sola, para que terminen a la vez.
+  rust:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        # Fijo, para que un aviso nuevo de Rust no rompa las pruebas de un cambio que no tiene nada que ver.
+        with: { toolchain: 1.101.0, components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci --prefix app
+      - run: npm run build --prefix app
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
+  interface:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+        working-directory: app
+      - run: npx playwright install chromium
+        working-directory: app
+      - run: npm run build
+        working-directory: app
+      - run: npm test
+        working-directory: app
+      - run: npm run test:site
+        working-directory: app
+
+  # El mismo comando que corre la gente, en una Mac limpia y con este código.
+  install:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Sin Rust ni Node, como en una Mac recién comprada
+        run: |
+          IFS=:
+          for d in $PATH:$HOME/.cargo/bin:/opt/homebrew/bin:/opt/homebrew/opt/rustup/bin:/usr/local/bin; do
+            for x in cargo rustc rustup node npm npx; do
+              if [ -e "$d/$x" ]; then sudo mv "$d/$x" "$d/$x.no"; echo "$d/$x"; fi
+            done
+          done
+      - run: sh scripts/check-install.sh
+        env: { CLEAN: 1 }
+
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: La versión es la misma en todos lados
+        run: sh scripts/notes.sh "$(sh scripts/check-version.sh)"
+      - name: Los scripts
+        run: |
+          shellcheck -S warning install.sh scripts/*.sh
+          # En el sh de macOS, una letra que no es inglesa pegada a una variable puede pasar por parte de su nombre.
+          if LC_ALL=C grep -nE '\$[A-Za-z_][A-Za-z_0-9]*[^ -~[:space:]]' install.sh scripts/*.sh; then exit 1; fi
+      - name: Licencias y fallas conocidas de Rust
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+      - name: Fallas conocidas de npm
+        run: npm audit --prefix app --audit-level=moderate
+      - name: Claves olvidadas
+        env:
+          VERSION: 8.30.1
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v$VERSION"
+          curl -fsSLO "$base/gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -fsSL "$base/gitleaks_${VERSION}_checksums.txt" | grep linux_x64 | sha256sum -c -
+          tar xzf "gitleaks_${VERSION}_linux_x64.tar.gz" gitleaks
+          ./gitleaks git --redact --no-banner .

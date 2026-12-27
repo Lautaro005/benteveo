@@ -1,0 +1,9 @@
+*.log
+.DS_Store
+target/
+node_modules/
+dist/
+app/src-tauri/gen/
+app/test-results/
+bench/results/
+site/.preview/

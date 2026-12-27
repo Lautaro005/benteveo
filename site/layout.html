@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="{{code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#262826" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="{{here}}">
+<link rel="alternate" hreflang="en" href="{{en}}">
+<link rel="alternate" hreflang="es" href="{{es}}">
+<link rel="alternate" hreflang="x-default" href="{{en}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Benteveo">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{here}}">
+<meta property="og:image" content="{{og}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{up}}icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{up}}media/icon.png">
+<link rel="preload" href="{{up}}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{up}}site.css?v={{stamp}}">
+<script src="{{up}}theme.js?v={{stamp}}"></script>
+<script src="{{up}}site.js?v={{stamp}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{{skip}}</a>
+<header class="top">
+  <a class="brand" href="./" aria-label="{{home}}"><img class="mark" src="{{up}}mark.svg" width="32" height="32" alt=""><span>Benteveo</span></a>
+  <nav aria-label="{{menu}}">
+    <a href="docs.html">{{docs}}</a>
+    <a href="changelog.html" class="wide">{{changelog}}</a>
+    <a href="{{repo}}" class="wide">GitHub</a>
+    <a href="{{other_href}}" lang="{{other}}" hreflang="{{other}}">{{other_name}}</a>
+    <button class="b square js" id="theme" type="button"><span class="lt">{{icon:moon}}<span class="sr">{{theme_dark}}</span></span><span class="dk">{{icon:sun}}<span class="sr">{{theme_light}}</span></span></button>
+  </nav>
+</header>
+{{body}}
+<footer class="foot">
+  <p class="foot-name"><img class="mark" src="{{up}}mark.svg" width="44" height="44" alt="" loading="lazy">Benteveo</p>
+  <nav aria-label="{{foot}}">
+    <a href="docs.html">{{docs}}</a>
+    <a href="changelog.html">{{changelog}}</a>
+    <a href="privacy.html">{{privacy}}</a>
+    <a href="security.html">{{security}}</a>
+    <a href="{{repo}}">{{code_link}}</a>
+  </nav>
+  <p class="foot-license">{{license}}</p>
+</footer>
+</body>
+</html>

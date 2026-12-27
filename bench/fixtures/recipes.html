@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cooking club</title><style>body{font:17px/1.5 system-ui;max-width:760px;margin:40px auto;padding:0 20px;color:#222}nav a{margin-right:16px}button,input,select{font:inherit;padding:8px 12px}li{margin:10px 0}label{display:block;margin:12px 0}</style></head><body>
+<h1>Cooking club recipes</h1><p id="n" role="status">Showing 5 recipes</p>
+<fieldset><legend>Filter</legend><label><input type="checkbox" id="v"> Vegetarian</label><label><input type="checkbox" id="g"> Under 30 minutes</label></fieldset>
+<ul id="l"><li data-v>Pumpkin soup</li><li>Beef stew</li><li data-v>Spinach pie</li><li>Fish tacos</li><li>Roast chicken</li></ul>
+<script>v.onchange=()=>{let k=0;for(const x of l.children){const s=!v.checked||'v' in x.dataset;x.hidden=!s;k+=s}n.textContent='Showing '+k+' recipes'}</script>
+</body></html>

@@ -1,0 +1,318 @@
+/* Los valores de DESIGN.md. Tres bandas: la ceja dice, en el antifaz se elige, el pecho mira o actúa. */
+@font-face {
+  font-family: Archivo;
+  src: url("./fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+}
+:root {
+  color-scheme: light dark;
+  --brow: #fcfcfb;
+  --brow2: #f0f1ef;
+  --brow3: #e3e5e2;
+  --ink: #151615;
+  --soft: #5b5e5a;
+  --line: #15161518;
+  --edge: #1516151f;
+  --mask: #151615;
+  --mask2: #2a2c2a;
+  --mask3: #3a3d3a;
+  --on: #f6f7f5;
+  --onsoft: #a9ada7;
+  --chest: #fbcb18;
+  --chest2: #ffd83f;
+  --onchest: #151615;
+  --bad: #a3260f;
+  --r: 16px;
+  --r2: 9px;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brow: #262826;
+    --brow2: #323532;
+    --brow3: #3f433f;
+    --ink: #f3f4f1;
+    --soft: #b0b4ae;
+    --line: #ffffff1c;
+    --edge: #ffffff2b;
+    --mask: #101110;
+    --bad: #ffa08c;
+  }
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+  font: 400 15px/1.45 Archivo, -apple-system, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--chest);
+  accent-color: var(--ink);
+}
+::selection {
+  background: var(--chest);
+  color: var(--onchest);
+}
+.brow {
+  background: var(--brow);
+  color: var(--ink);
+  --ring: var(--ink);
+}
+.mask {
+  background: var(--mask);
+  color: var(--on);
+  --ring: var(--chest);
+}
+.chest {
+  background: var(--chest);
+  color: var(--onchest);
+  --ring: var(--onchest);
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+svg {
+  flex: none;
+  display: block;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+/* Botones. El amarillo solo cuando le da el control o lo deja mirar. */
+.b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r2);
+  font-weight: 550;
+  white-space: nowrap;
+  background: var(--brow2);
+  transition: background-color 120ms ease, transform 140ms var(--out);
+}
+.mask .b {
+  background: var(--mask2);
+}
+.b.give {
+  background: var(--chest);
+  color: var(--onchest);
+}
+.chest .b {
+  background: var(--mask);
+  color: var(--on);
+}
+.b.small {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.b.bad {
+  color: var(--bad);
+}
+.b:active:not(:disabled) {
+  transform: scale(0.97);
+  /* baja rápido y vuelve más tranquilo */
+  transition-duration: 120ms, 80ms;
+}
+.b:disabled {
+  opacity: 0.55;
+}
+@media (hover: hover) and (pointer: fine) {
+  .b:hover:not(:disabled) {
+    background: var(--brow3);
+  }
+  .mask .b:hover:not(:disabled) {
+    background: var(--mask3);
+  }
+  .b.give:hover:not(:disabled),
+  .mask .b.give:hover:not(:disabled) {
+    background: var(--chest2);
+  }
+  .chest .b:hover:not(:disabled) {
+    background: var(--mask2);
+  }
+}
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  padding: 4px 0;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+kbd {
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r2);
+  background: var(--brow2);
+}
+.mask kbd {
+  background: var(--mask2);
+}
+.keys {
+  display: inline-flex;
+  gap: 5px;
+}
+/* Campos */
+.f {
+  min-height: 34px;
+  border-radius: var(--r2);
+  border: 1px solid var(--soft);
+  background: var(--brow);
+  padding: 0 11px;
+  min-width: 0;
+}
+.f::placeholder {
+  color: var(--soft);
+}
+select.f {
+  appearance: none;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+  background: var(--brow) url("./chevron.svg") no-repeat right 11px center / 11px;
+}
+/* Interruptor */
+.sw {
+  width: 38px;
+  height: 23px;
+  border-radius: 12px;
+  border: 1.5px solid var(--soft);
+  position: relative;
+  flex: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.sw::before {
+  /* zona de clic más grande que el dibujo */
+  content: "";
+  position: absolute;
+  inset: -11px -6px;
+}
+.sw::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--soft);
+  transition: transform 180ms var(--out), background-color 150ms ease;
+}
+.sw[aria-checked="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.sw[aria-checked="true"]::after {
+  background: var(--brow);
+  transform: translateX(15px);
+}
+/* Opciones de a una */
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border: 0;
+  border-radius: var(--r2);
+  background: var(--brow2);
+}
+.seg label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 0 13px;
+  border-radius: 6px;
+  font-weight: 550;
+  color: var(--soft);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.seg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+.seg label:has(:checked) {
+  background: var(--ink);
+  color: var(--brow);
+}
+.seg label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.mask .seg {
+  background: var(--mask2);
+}
+.mask .seg label {
+  color: var(--onsoft);
+}
+.mask .seg label:has(:checked) {
+  background: var(--on);
+  color: var(--mask);
+}
+/* Barras de desplazamiento como las del sistema, con los colores de la app */
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--soft) 55%, transparent) transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Se va el movimiento; los cambios de color y de opacidad quedan. */
+  .b,
+  .sw::after {
+    transition-property: background-color;
+  }
+  .b:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --line: var(--soft);
+    --edge: var(--soft);
+  }
+}

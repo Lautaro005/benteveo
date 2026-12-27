@@ -1,0 +1,124 @@
+<main id="main">
+<section class="hero">
+  <div class="hero-say">
+    <h1><span>{{h1a}}</span> <span>{{h1b}}</span></h1>
+    <p class="lead">{{sub}}</p>
+  </div>
+  <div class="head" aria-hidden="true">
+    <i class="head-flat"></i>
+    <svg class="head-beak" viewBox="0 0 66 43" preserveAspectRatio="none"><path d="M0 0C28 0 48 9 66 21C48 34 28 43 0 43z"/></svg>
+    <svg class="head-eye" id="eye" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10"/></svg>
+  </div>
+  <div class="hero-cmd mask">
+    <p id="paste">{{paste}}</p>
+    <code class="cmd" id="cmd">{{{command_html}}}</code>
+    <button class="b main js" type="button" data-copy="cmd" aria-label="{{copy_label}}"><span class="no">{{icon:copy}}{{copy}}</span><span class="yes">{{icon:check}}{{copied}}</span></button>
+    <span class="sr" role="status"></span>
+  </div>
+  <div class="hero-try chest js">
+    <p id="try">{{try}}</p>
+    <div class="tries" role="group" aria-labelledby="try">
+      <button class="b" type="button" data-try="theme"><span class="lt">{{try_dark}}</span><span class="dk">{{try_light}}</span></button>
+      <button class="b" type="button" data-try="stop">{{try_stop}}</button>
+      <button class="b" type="button" data-try="install">{{try_install}}</button>
+    </div>
+  </div>
+</section>
+
+<section class="film">
+  <div>
+    <h2>{{film_h}}</h2>
+    <p>{{film_p}}</p>
+  </div>
+  <figure>
+    <video src="{{up}}media/film-{{code}}.mp4" poster="{{up}}media/film-{{code}}.webp" width="1440" height="990" muted loop playsinline controls preload="none" aria-label="{{film_alt}}"></video>
+    <button class="b square js" type="button" id="film" aria-label="{{pause}}"><span class="no">{{icon:play}}</span><span class="yes">{{icon:pause}}</span></button>
+  </figure>
+</section>
+
+<section class="bands" aria-labelledby="bands">
+  <h2 class="sr" id="bands">{{bands_h}}</h2>
+  <div class="scene">
+    <div class="shape">
+      <div class="band brow"><div><h3>{{white_h}}</h3><p>{{white_p}}</p></div></div>
+      <div class="band mask"><div><h3>{{black_h}}</h3><p>{{black_p}}</p></div></div>
+      <div class="band chest"><div><h3>{{yellow_h}}</h3><p>{{yellow_p}}</p></div></div>
+      <svg class="whole" viewBox="0 0 100 100" aria-hidden="true"><path class="w" d="M0 0h100v46H0z"/><path class="y" d="M0 45h100v55H0z"/><path class="k" d="M0 24H34C62 24 82 33 100 45C82 58 62 67 34 67H0z"/><circle class="y" cx="55" cy="45.5" r="10"/><rect class="edge" x=".25" y=".25" width="99.5" height="99.5" rx="22.4"/></svg>
+    </div>
+    <div class="name">
+      <img class="mark" src="{{up}}mark.svg" width="120" height="120" alt="" loading="lazy">
+      <div><h3>{{name_h}}</h3><p>{{name_p}}</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="asks">
+  <h2>{{{asks_h}}}</h2>
+  <div class="asks-more">
+    <p>{{asks_p1}}</p>
+    <p>{{asks_p2}}</p>
+  </div>
+  <figure class="asks-bar">
+    <img class="lt" src="{{up}}media/ask-{{code}}-light.webp" width="1200" height="450" alt="{{asks_alt}}" loading="lazy">
+    <img class="dk" src="{{up}}media/ask-{{code}}-dark.webp" width="1200" height="450" alt="{{asks_alt}}" loading="lazy">
+  </figure>
+</section>
+
+<section class="speed" id="speed">
+  <h2>{{speed_h}}</h2>
+  <p>{{speed_p}}</p>
+  <dl class="scale">
+    <div data-ms="{{ms_fast}}"><dt>{{speed_fast}}</dt><dd>{{ms_fast}} ms</dd></div>
+    <div data-ms="{{ms_stop}}"><dt>{{speed_stop}}</dt><dd>{{ms_stop}} ms</dd></div>
+    <div data-ms="{{ms_bar}}"><dt>{{speed_bar}}</dt><dd>{{ms_bar}} ms</dd></div>
+    <div data-ms="{{ms_model}}"><dt>{{speed_model}}</dt><dd>{{ms_model}} ms</dd></div>
+  </dl>
+  <p class="axis" aria-hidden="true"><span>0</span><span>{{speed_axis}}</span></p>
+  <div class="speed-foot">
+    <p>{{speed_after}}</p>
+    <button class="b js" type="button" id="again">{{icon:arrow-clockwise}}{{speed_again}}</button>
+  </div>
+</section>
+
+<section class="own">
+  <h2>{{own_h}}</h2>
+  <div class="tabs">
+    <div class="pane" id="p-models"><h3>{{tab_models}}</h3><p>{{models_p}}</p><img class="lt" src="{{up}}media/models-{{code}}-light.webp" width="1600" height="1200" alt="{{shot_alt:tab_models}}" loading="lazy"><img class="dk" src="{{up}}media/models-{{code}}-dark.webp" width="1600" height="1200" alt="{{shot_alt:tab_models}}" loading="lazy"></div>
+    <div class="pane" id="p-memory"><h3>{{tab_memory}}</h3><p>{{memory_p}}</p><img class="lt" src="{{up}}media/memory-{{code}}-light.webp" width="1600" height="1200" alt="{{shot_alt:tab_memory}}" loading="lazy"><img class="dk" src="{{up}}media/memory-{{code}}-dark.webp" width="1600" height="1200" alt="{{shot_alt:tab_memory}}" loading="lazy"></div>
+    <div class="pane" id="p-voice"><h3>{{tab_voice}}</h3><p>{{voice_p}}</p><img class="lt" src="{{up}}media/voice-{{code}}-light.webp" width="1600" height="1200" alt="{{shot_alt:tab_voice}}" loading="lazy"><img class="dk" src="{{up}}media/voice-{{code}}-dark.webp" width="1600" height="1200" alt="{{shot_alt:tab_voice}}" loading="lazy"></div>
+    <div class="pane" id="p-privacy"><h3>{{tab_privacy}}</h3><p>{{privacy_p}}</p><img class="lt" src="{{up}}media/privacy-{{code}}-light.webp" width="1600" height="1200" alt="{{shot_alt:tab_privacy}}" loading="lazy"><img class="dk" src="{{up}}media/privacy-{{code}}-dark.webp" width="1600" height="1200" alt="{{shot_alt:tab_privacy}}" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="install mask" id="install">
+  <h2>{{install_h}}</h2>
+  <p class="install-p">{{install_p}}</p>
+  <div class="install-cmd">
+    <code class="cmd" id="cmd2">{{{command_html}}}</code>
+    <button class="b main js" type="button" data-copy="cmd2" aria-label="{{copy_label}}"><span class="no">{{icon:copy}}{{copy}}</span><span class="yes">{{icon:check}}{{copied}}</span></button>
+    <span class="sr" role="status"></span>
+  </div>
+  <div class="install-facts">
+    <p><strong>{{install_time}}</strong> {{install_time_p}}</p>
+    <p><strong>{{install_need}}</strong> {{install_need_p}}</p>
+    <p><strong>{{install_update}}</strong> {{install_update_p}}</p>
+  </div>
+  <p class="install-links"><a href="docs.html">{{install_guide}}</a> <a href="{{repo}}/blob/main/install.sh">{{install_read}}</a></p>
+</section>
+</main>
+
+<section class="bar" id="bar" aria-label="{{bar}}" hidden>
+  <div class="bar-say brow" hidden tabindex="-1">
+    <h2 id="bar-title"></h2>
+    <p id="bar-text"></p>
+    <div class="answers" hidden><button class="b" type="button" id="bar-no">{{bar_no}}</button><button class="b give" type="button" id="bar-do">{{bar_do}}</button></div>
+  </div>
+  <div class="bar-in mask">{{icon:eye}}<p id="bar-typed"></p><button class="b square" type="button" id="bar-close" aria-label="{{bar_close}}">{{icon:x}}</button></div>
+  <div class="bar-now chest"><p role="status" id="bar-now"></p><button class="b" type="button" id="bar-stop">{{bar_stop}}</button></div>
+</section>
+<div class="cursor" id="cursor" aria-hidden="true" hidden>
+  <svg viewBox="-5 -5 40 44"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd94b"/><stop offset="1" stop-color="#fbcb18"/></linearGradient></defs><path d="M3.54 1.61A1.8 1.8 0 0 0 1.07 3.74L5.88 20.58A3 3 0 0 0 11.45 21.1L13.26 17.48A2 2 0 0 1 14.3 16.52L19.5 14.42A3 3 0 0 0 19.62 8.91Z"/></svg>
+  <span id="cursor-label"></span>
+</div>
+<div class="spot" id="spot" aria-hidden="true" hidden></div>
+<script type="application/json" id="texts">{{{texts}}}</script>
