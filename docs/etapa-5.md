@@ -49,7 +49,7 @@ Frenar hablando tardó 1,2 a 1,5 s, 4 de 4. En la corrida anterior, la primera f
 **Errores que encontraron y ya están arreglados**
 
 - **Un modelo que no contestaba dejaba la barra en «Pensando» para siempre.** Pasó en uso real, durante más de cuatro minutos. Ahora avisa que está tardando y corta a los 60 segundos.
-- **En macOS 14, 15 y 26 la instalación fallaba al firmar.** Hasta macOS 26, `codesign` solo ve los llaveros de la lista de búsqueda. En macOS 27, donde se desarrolló, no pasa. Lo encontró la Action en una Mac limpia. Ahora se agrega el llavero propio mientras firma y la lista queda como estaba.
+- **En macOS 15 y 26 la instalación fallaba al firmar.** Hasta macOS 26, `codesign` solo ve los llaveros de la lista de búsqueda. En macOS 27, donde se desarrolló, no pasa. Lo encontró la Action en una Mac limpia. Ahora se agrega el llavero propio mientras firma y la lista queda como estaba.
 - **El instalador se cortaba al bajar la versión en una terminal común.** El `sh` de macOS tomaba los puntos suspensivos como parte del nombre de una variable. Las pruebas no lo veían porque se salteaban la descarga. Ahora la prueba pasa por ahí y otra revisa que no vuelva a pasar en ningún script.
 - Con ruido, el modelo que escucha a veces inventa «Gracias». Eso ya no cuenta como pedido.
 - El `curl` de macOS, con reintentos, termina bien aunque no haya bajado nada: el instalador seguía con un archivo vacío.
@@ -82,7 +82,7 @@ Las cuatro pruebas pasan en una Mac limpia con macOS 26: Rust, interfaz, instala
 ## Sin probar
 
 - **La instalación en una Mac sin las herramientas de Apple.** Las de GitHub ya las traen.
-- Usar la app en macOS 14, 15 o 26: ahí se probó que se instala y arranca, no una tarea en pantalla.
+- Usar la app en macOS 26: ahí se probó que se instala y arranca, no una tarea en pantalla. En macOS 15 se probó solo la firma, y en macOS 14, nada.
 - Mac con Intel, y quedarse sin espacio.
 - Portugués, francés, italiano y alemán: los textos están completos, pero no los revisó nadie que hable esos idiomas.
 - Lo que quedó pendiente en `etapa-4.md`: micrófono real, eco y auriculares.
