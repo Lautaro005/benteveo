@@ -22,7 +22,7 @@ use objc2_application_services::AXIsProcessTrusted;
 use objc2_core_graphics::{CGDisplayBounds, CGEventFlags, CGMainDisplayID};
 use objc2_foundation::{NSArray, NSString, NSURL, ns_string};
 use std::{
-    collections::{HashMap, HashSet, VecDeque},
+    collections::{BTreeMap, HashMap, HashSet, VecDeque},
     hash::{Hash, Hasher},
     sync::{
         Arc, Mutex, RwLock,
@@ -57,6 +57,8 @@ pub struct Mac {
     user: AtomicU64,
     /// El navegador donde el usuario prefiere abrir las páginas.
     browser: Mutex<Option<String>>,
+    /// Qué app usa para cada tema.
+    favorites: Mutex<BTreeMap<String, String>>,
     /// Hace que la barra deje pasar los clics propios.
     shield: RwLock<Option<Shield>>,
 }
@@ -145,6 +147,7 @@ impl Mac {
             menus: Mutex::default(),
             user: AtomicU64::new(0),
             browser: Mutex::default(),
+            favorites: Mutex::default(),
             shield: RwLock::default(),
         }
     }
@@ -159,6 +162,15 @@ impl Mac {
 
     pub fn prefer_browser(&self, bundle: Option<String>) {
         *self.browser.lock().unwrap() = bundle;
+    }
+
+    pub fn prefer_apps(&self, by_topic: BTreeMap<String, String>) {
+        *self.favorites.lock().unwrap() = by_topic;
+    }
+
+    /// Cada forma de nombrar una app, para corregir lo que se entendió de la voz.
+    pub fn spoken(&self) -> Vec<(String, String)> {
+        self.apps.read().unwrap().spoken()
     }
 
     /// Las apps instaladas.
@@ -585,6 +597,22 @@ struct Quiet {
 impl Apps for Mac {
     fn find_app(&self, name: &str) -> Option<AppRef> {
         self.apps.read().unwrap().find(name)
+    }
+    fn exact_app(&self, name: &str) -> Option<AppRef> {
+        self.apps.read().unwrap().exact(name)
+    }
+    fn apps_for(&self, topic: &str) -> Vec<AppRef> {
+        let mut v = self.apps.read().unwrap().of_topic(topic);
+        let liked = self.favorites.lock().unwrap().get(topic).cloned();
+        if let Some(i) = liked.and_then(|b| v.iter().position(|a| a.bundle.eq_ignore_ascii_case(&b))) {
+            return vec![v.swap_remove(i)];
+        }
+        // Las de Apple vienen con la Mac. Si instaló una sola más, es la que eligió.
+        let chosen: Vec<AppRef> = v.iter().filter(|a| !a.bundle.starts_with("com.apple.")).cloned().collect();
+        if chosen.is_empty() { v } else { chosen }
+    }
+    fn similar(&self, name: &str) -> Vec<String> {
+        self.apps.read().unwrap().similar(name)
     }
 }
 

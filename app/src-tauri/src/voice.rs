@@ -10,8 +10,9 @@ use benteveo_core::{
     agent::{Event, Phase},
     i18n::{LOCALES, Locale, detect, locale},
     models::Model,
-    types::Mode,
-    voice::{self, Moment, Order, RATE, Turns, clean, order, order_now, speakable, thanks},
+    text::normalize,
+    types::{Mode, Snapshot},
+    voice::{self, Moment, Order, RATE, Turns, clean, half, mend, order, order_now, speakable, thanks},
 };
 use benteveo_macos::voice::{self as mac, Access, Audio, Voicing};
 use serde::Serialize;
@@ -33,6 +34,8 @@ use tokio_util::sync::CancellationToken;
 /// Sin que nadie hable ni haya una tarea, deja de escuchar solo.
 const ALONE: Duration = Duration::from_secs(60);
 
+/// Cuánto espera lo que sigue una frase que quedó por la mitad.
+const HALF: Duration = Duration::from_secs(5);
 /// Una o dos palabras, con el silencio de alrededor.
 const SHORT: usize = RATE as usize * 9 / 5;
 
@@ -345,6 +348,9 @@ async fn attend(app: AppHandle, ear: Model, mut rx: UnboundedReceiver<Msg>) {
     let mut trying: Option<JoinHandle<Option<String>>> = None;
     let mut ready: Option<Option<String>> = None;
     let mut done = false;
+    // Una frase que quedó por la mitad espera lo que sigue, y se entienden juntas.
+    let mut kept: Option<(Vec<f32>, Instant)> = None;
+    let whole = |kept: &Option<(Vec<f32>, Instant)>, a: Vec<f32>| kept.as_ref().map_or_else(|| a.clone(), |k| [&k.0[..], &a].concat());
     loop {
         let m = tokio::select! {
             m = rx.recv() => m,
@@ -374,9 +380,10 @@ async fn attend(app: AppHandle, ear: Model, mut rx: UnboundedReceiver<Msg>) {
         match m {
             Msg::Began => {
                 (trying, ready, done) = (None, None, false);
+                kept = kept.filter(|k| k.1.elapsed() < HALF);
                 show(&app, |v| (v.hearing, v.note) = (true, None));
             }
-            Msg::Paused(a) => trying = Some(guess(a)),
+            Msg::Paused(a) => trying = Some(guess(whole(&kept, a))),
             Msg::Resumed => {
                 if let Some(t) = trying.take() {
                     t.abort();
@@ -384,6 +391,7 @@ async fn attend(app: AppHandle, ear: Model, mut rx: UnboundedReceiver<Msg>) {
                 ready = None;
             }
             Msg::Ended(a, at) => {
+                let a = whole(&kept, a);
                 if done {
                     show(&app, |v| v.hearing = false);
                     continue;
@@ -392,11 +400,18 @@ async fn attend(app: AppHandle, ear: Model, mut rx: UnboundedReceiver<Msg>) {
                 let t = match (ready.take(), trying.take()) {
                     (Some(t), _) => t,
                     (None, Some(t)) => t.await.unwrap_or_default(),
-                    (None, None) => guess(a).await.unwrap_or_default(),
+                    (None, None) => guess(a.clone()).await.unwrap_or_default(),
                 };
                 show(&app, |v| v.thinking = false);
-                if let Some(t) = t {
-                    said(&app, t, at);
+                kept = None;
+                match t {
+                    Some(t) if s.current().is_none() && half(&t, detect(&t, expected(&s)[0].code)) => {
+                        kept = Some((a, Instant::now()));
+                        let more = expected(&s)[0].ui("voice_more", &[]);
+                        show(&app, |v| (v.heard, v.note) = (Some(t), Some(more)));
+                    }
+                    Some(t) => said(&app, t, at),
+                    None => {}
                 }
                 if s.voice.talking.swap(false, Ordering::Relaxed) {
                     // Soltó el atajo: ya no escucha más.
@@ -423,10 +438,24 @@ fn leave(app: &AppHandle) {
     show(app, |v| (v.on, v.hearing, v.thinking) = (false, false, false));
 }
 
+/// Corrige el nombre de una app que se entendió mal, salvo que en la pantalla haya algo que se llame así.
+fn meant(s: &Session, text: String) -> String {
+    if s.current().is_some() || order(&text).is_some() {
+        return text;
+    }
+    let said = normalize(&text);
+    let on_screen = |x: &Snapshot| x.elements.iter().any(|e| e.name.chars().count() > 3 && said.ends_with(&normalize(&e.name)));
+    if s.ready.lock().unwrap().as_ref().is_some_and(|r| on_screen(&r.1)) {
+        return text;
+    }
+    mend(&text, &s.mac.spoken(), detect(&text, expected(s)[0].code)).unwrap_or(text)
+}
+
 /// Lo que dijo el usuario, ya en texto.
 pub fn said(app: &AppHandle, text: String, at: Instant) {
     let s: State = app.state();
     s.voice.mark("phrase", at);
+    let text = meant(&s, text);
     show(app, |v| (v.heard, v.note) = (Some(text.clone()), None));
     let what = if s.current().is_some() { order_now(&text) } else { order(&text) };
     let ask = *s.voice.pending.lock().unwrap();

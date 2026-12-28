@@ -91,6 +91,7 @@ pub async fn run(c: &Client, m: &Model, voice: Option<Vec<u8>>) -> Result<Trial>
             screen: &prompt::opening(&snap, 3000),
             steps: 0,
             find: false,
+            other: None,
         })
         .0;
         let ask = Ask { system: system.clone(), user, grammar: Some(prompt::grammar(&snap, Mode::Do, may)), schema: Some(prompt::schema(Mode::Do, may)), max_tokens: 160, ..Default::default() };

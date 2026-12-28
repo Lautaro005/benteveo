@@ -438,6 +438,20 @@ impl Task<'_> {
     fn label(&self, k: &str, x: &str) -> String {
         self.loc.label(k, &clip(x, 32))
     }
+    /// Lo que pidió abrir no está. Solo antes del primer paso: después ya encontró por dónde.
+    fn missing(&self, snap: &Snapshot) -> Option<String> {
+        if self.cfg.mode != Mode::Do || !self.history.is_empty() || !self.corrections.is_empty() {
+            return None;
+        }
+        fast::missing(&self.request, snap, &*self.agent.desktop, self.loc)
+    }
+    /// No está instalada. Si hay parecidas, pregunta por ellas.
+    fn no_app(&self, x: &str) -> String {
+        match self.agent.desktop.similar(x) {
+            v if v.is_empty() => self.loc.ui("err_app", &[("x", x)]),
+            v => self.loc.ui("err_app_near", &[("x", x), ("near", &v.join(", "))]),
+        }
+    }
     fn stuck(&self, why: &str) -> (bool, String) {
         (false, self.loc.ui("err_stuck", &[("x", why)]))
     }
@@ -466,6 +480,9 @@ impl Task<'_> {
             }
             if let Some(q) = quick {
                 self.loc = q.locale;
+                if !q.which.is_empty() {
+                    return (false, self.loc.ui("which_app", &[("x", &q.which.join(", "))]));
+                }
                 'steps: for a in &q.steps {
                     loop {
                         self.h.wait_control().await;
@@ -578,6 +595,9 @@ impl Task<'_> {
                     return self.stuck(&self.label("nochange", ""));
                 }
                 continue;
+            }
+            if let Some(x) = self.missing(&snap).filter(|x| fast::astray(x, &plan.steps[0], &snap)) {
+                return (false, self.no_app(&x));
             }
             let before = self.history.len();
             let (mut flow, mut cur) = (Flow::Next, snap);
@@ -727,6 +747,9 @@ impl Task<'_> {
     async fn consult(&mut self, snap: &Snapshot, epoch: u64, look: bool) -> Result<Plan, Interrupt> {
         let model = self.cfg.model.as_ref().expect("hay modelo");
         let shut = locked(snap, &self.said(), &self.typed);
+        // Recién al empezar: después ya está donde tiene que estar.
+        let fresh = !look && self.cfg.mode == Mode::Do && self.corrections.is_empty() && !self.history.iter().any(|h| h.starts_with("opened app"));
+        let other = if fresh { fast::elsewhere(&self.request, snap, &*self.agent.desktop, self.loc) } else { None };
         let (user, folded) = prompt::user(&prompt::Turn {
             request: &self.request,
             corrections: &self.corrections,
@@ -739,6 +762,7 @@ impl Task<'_> {
             screen: &self.screen,
             steps: self.budget.steps,
             find: self.finds(snap),
+            other: other.as_deref(),
         });
         let image = if snap.sparse() && model.skills.sees {
             let (d, area, from) = (self.agent.desktop.clone(), snap.frame, Instant::now());
@@ -966,17 +990,29 @@ impl Task<'_> {
         let o = self.act(a, snap, false, &token).await;
         let (failed, soft) = (o.failed, o.soft);
         if let Some(why) = failed {
-            if direct && token.is_cancelled() {
+            // Lo cortó una corrección o el usuario, no la app: no es una falla. Un texto puede haber quedado a medias.
+            if token.is_cancelled() && (direct || !matches!(a, Action::Type { .. })) {
                 return Flow::Replan;
             }
             if direct {
                 return Flow::End {
                     ok: false,
                     text: match a {
-                        Action::Open(x) | Action::Quit(x) => self.loc.ui("err_app", &[("x", x)]),
+                        Action::Open(x) | Action::Quit(x) => self.no_app(x),
                         _ => self.stuck(&why).1,
                     },
                 };
+            }
+            if let Action::Open(x) = a
+                && self.agent.desktop.find_app(x).is_none()
+            {
+                // Con las parecidas a la vista puede corregirse una vez. Si no hay, o insiste, se pregunta.
+                let like = self.agent.desktop.similar(x);
+                if like.is_empty() || self.history.iter().any(|h| h.contains(NOT_HERE)) {
+                    return Flow::End { ok: false, text: self.no_app(x) };
+                }
+                self.history.push(format!("{what}: failed, {NOT_HERE}. Installed with a similar name: {}", like.join(", ")));
+                return Flow::Replan;
             }
             self.history.push(format!("{what}: failed, {}", clip(&why, 80)));
             // Era justo lo que hacía falta para este pedido: probar otras opciones al azar es peor que avisar.
@@ -1118,6 +1154,7 @@ impl Task<'_> {
 /// Desde cuándo se avisa que el modelo está tardando.
 const SLOW: Duration = Duration::from_secs(5);
 const NO_EFFECT: &str = "no visible effect";
+const NOT_HERE: &str = "that app is not installed";
 
 /// Una línea por paso: es todo lo que queda de los pasos anteriores.
 /// Lo que contesta `work`, o nada si antes `moved` avisa que cambió la pantalla. Una respuesta que

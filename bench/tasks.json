@@ -21,6 +21,14 @@
     { "id": "en-web-link", "lang": "en", "say": "Open the opening hours page", "setup": [{ "open": "Safari" }, { "page": "city.html" }], "expect": [{ "url": "library.html" }] },
     { "id": "en-web-filter", "lang": "en", "say": "Show only the vegetarian recipes", "setup": [{ "open": "Safari" }, { "page": "recipes.html" }], "expect": [{ "text": "showing 2 recipes" }] },
     { "id": "es-volumen", "lang": "es", "say": "Poné el volumen al 30%", "setup": [{ "volume": 55 }], "expect": [{ "volume": 30 }] },
-    { "id": "en-calculator", "lang": "en", "say": "Open Calculator and work out 12 times 8", "setup": [{ "open": "Finder" }], "expect": [{ "app": "com.apple.calculator" }, { "text": "96" }] }
+    { "id": "en-calculator", "lang": "en", "say": "Open Calculator and work out 12 times 8", "setup": [{ "open": "Finder" }], "expect": [{ "app": "com.apple.calculator" }, { "text": "96" }] },
+    { "id": "es-app-poner-musica", "lang": "es", "say": "Poné música", "setup": [{ "volume": 0 }, { "open": "Safari" }, { "page": "equipo.html" }], "expect": [{ "app": "com.apple.Music" }] },
+    { "id": "es-app-apple-music", "lang": "es", "say": "Apple Music", "setup": [{ "volume": 0 }, { "open": "Safari" }, { "page": "equipo.html" }], "expect": [{ "app": "com.apple.Music" }] },
+    { "id": "es-app-abrir-apple-music", "lang": "es", "say": "Abrí Apple Music", "setup": [{ "volume": 0 }, { "open": "Safari" }, { "page": "equipo.html" }], "expect": [{ "app": "com.apple.Music" }] },
+    { "id": "es-app-fotos", "lang": "es", "say": "Quiero ver mis fotos", "setup": [{ "volume": 0 }, { "open": "Safari" }, { "page": "equipo.html" }], "expect": [{ "app": "com.apple.Photos" }] },
+    { "id": "es-app-recordatorios", "lang": "es", "say": "Abrime la app de recordatorios", "setup": [{ "volume": 0 }, { "open": "Safari" }, { "page": "equipo.html" }], "expect": [{ "app": "com.apple.reminders" }] },
+    { "id": "es-aca-canal-musica", "lang": "es", "say": "Abrí el canal de la música para el video", "setup": [{ "volume": 0 }, { "open": "Safari" }, { "page": "equipo.html" }], "expect": [{ "app": "com.apple.Safari" }, { "text": "Canal Música para el video" }] },
+    { "id": "es-aca-buscar", "lang": "es", "say": "Buscá logo acá", "setup": [{ "volume": 0 }, { "open": "Safari" }, { "page": "equipo.html" }], "expect": [{ "app": "com.apple.Safari" }, { "text": "Buscando: logo" }] },
+    { "id": "es-app-no-esta", "lang": "es", "say": "Abrí Zyxwvu", "setup": [{ "open": "Calculator" }], "expect": [{ "app": "com.apple.calculator" }, { "ok": false }, { "said": ["Zyxwvu"] }] }
   ]
 }

@@ -7,12 +7,17 @@
     "key": "Shortcut {x}", "scrolling": "Scrolling", "searching": "Searching “{x}”", "going": "Going to {x}", "volume": "Setting the volume", "looking": "Looking at the screen",
     "thinking": "Thinking", "slow": "The model is taking a while", "waiting": "Waiting for your OK", "here": "It’s here: {x}", "done": "Done", "nochange": "I saw no change on screen"
   },
-  "voice": {"near": ["stop", "cancel", "halt"], "asr": "English", "stop": "(?:stop(?: it| that| talking| listening)?|halt|cancel(?: it| that)?|abort|quiet|enough|shut up)", "yes": "(?:(?:yes|yeah|yep|sure|ok|okay|go ahead|do it|confirm|please)\\s*)+", "no": "(?:(?:no|nope|don't|do not|don't do it)\\s*)+", "thanks": "(?:(?:ok|okay)\\s+)?(?:thanks|thank you)(?:\\s+(?:very much|so much|a lot|for watching))?", "money": "", "sample": "This is how I will read answers to you.", "by_hand": "You have to confirm that one yourself, with the mouse or the keyboard."},
+  "voice": {"open": ["Open"], "phrases": ["Play music"], "half": "(?:.* )?(?:open|play|search|find|create|write|show me|go to|that says|and|the|a|an|to|of|with|for|my)", "near": ["stop", "cancel", "halt"], "asr": "English", "stop": "(?:stop(?: it| that| talking| listening)?|halt|cancel(?: it| that)?|abort|quiet|enough|shut up)", "yes": "(?:(?:yes|yeah|yep|sure|ok|okay|go ahead|do it|confirm|please)\\s*)+", "no": "(?:(?:no|nope|don't|do not|don't do it)\\s*)+", "thanks": "(?:(?:ok|okay)\\s+)?(?:thanks|thank you)(?:\\s+(?:very much|so much|a lot|for watching))?", "money": "", "sample": "This is how I will read answers to you.", "by_hand": "You have to confirm that one yourself, with the mouse or the keyboard."},
   "fast": {
     "polite": "(?:(?:hey|hi|hello|please|can you|could you|would you|i want you to|i need you to)\\s+)+",
     "polite_end": "(?:\\s*,?\\s*(?:please|thanks|thank you|for me))+",
     "then": "\\s*,?\\s+(?:and then|then|and)\\s+|\\s*,\\s+",
     "open": ["(?:open|open up|launch|start|switch to|go to)\\s+(?:the\\s+)?(?:app\\s+)?(?P<app>.+?)(?:\\s+app)?"],
+    "use": ["(?:use|show me|i want|i need|take me to|bring up|give me|put on)\\s+(?:the\\s+)?(?:app\\s+)?(?P<app>.+?)(?:\\s+app)?"],
+    "called": ["(?:the )?(?:app|application|program)(?: for| called)? (?P<app>.+)", "(?:the )?(?P<app>.+) app"],
+    "music": ["(?:i want to\\s+)?(?:play|put on|listen to|start)\\s+(?:some |a |my |the )?(?:music|song|playlist)(?:\\s+(?:on|in)\\s+(?P<app>.+))?"],
+    "settings": [".*\\b(?:(?:dark|light) mode|wi-?fi|bluetooth|(?:desktop )?wallpaper|mac settings)\\b.*"],
+    "reminders": [".*\\b(?:remind me|reminders?)\\b.*"],
     "quit": ["(?:quit|close|exit)\\s+(?:the\\s+)?(?:app\\s+)?(?P<app>.+?)(?:\\s+app)?"],
     "url": ["(?:open|go to|visit|navigate to)\\s+(?:the site\\s+|the page\\s+|the website\\s+)?(?P<url>\\S+)"],
     "search": ["(?:search|look up)\\s+(?:google|the web|the internet|online)\\s+for\\s+(?P<q>.+)", "(?:search|search for|look up|find)\\s+(?P<q>.+?)\\s+(?:on google|on the web|on the internet|online)", "google\\s+(?P<q>.+)"],
@@ -30,9 +35,26 @@
       "cmd+a": "select all", "cmd+r": "(?:reload|refresh)(?:\\s+(?:the\\s+)?page)?", "cmd+m": "minimize(?:\\s+(?:the\\s+)?window)?", "ctrl+cmd+f": "(?:go\\s+)?full ?screen"
     }
   },
-  "apps": {"browser": ["browser", "web browser", "the browser", "internet"], "com.apple.systempreferences": ["settings", "system settings", "preferences", "system preferences"], "com.apple.finder": ["files", "file explorer", "file manager"], "com.apple.mail": ["email", "mail app"]},
+  "apps": {
+    "browser": ["browser", "web browser", "the browser", "internet"],
+    "com.apple.systempreferences": ["settings", "system settings", "preferences", "system preferences"],
+    "com.apple.finder": ["files", "file explorer", "file manager"],
+    "com.apple.mail": ["email", "mail app"],
+    "com.apple.Music": ["apple music", "itunes"],
+    "com.apple.TV": ["apple tv", "tv"],
+    "com.apple.MobileSMS": ["imessage", "messages", "sms"],
+    "com.apple.FaceTime": ["facetime"],
+    "com.apple.AppStore": ["app store", "apple store", "app shop"],
+    "com.apple.VoiceMemos": ["voice memos", "voice recorder"],
+    "com.apple.findmy": ["find my", "find my iphone", "find my mac"],
+    "com.apple.Passwords": ["passwords"],
+    "com.apple.iCal": ["calendar"],
+    "com.apple.iBooksX": ["ibooks"],
+    "com.apple.reminders": ["reminders"]
+  },
   "edits": "\\b(?:add|append|insert|continue|complete|correct|fix|rewrite|replace|edit|change|reply|respond|answer|translate|type (?:here|this)|write (?:here|below|in this))\\b",
   "verbs": {
+    "play": {"say": "\\b(?:play|put on|listen to)\\b.*\\b(?:music|song|playlist)\\b", "menu": ["play"]},
     "new": {"say": "\\b(?:(?:new|create|make|write|add|take)\\b.*\\b(?:note|document))\\b", "menu": ["new note", "new document", "new"]},
     "delete": {"say": "\\b(?:delete|remove|trash|erase|get rid of|throw away)\\b", "menu": ["move to trash", "move to bin", "delete"]},
     "rename": {"say": "\\b(?:rename|change the name)\\b", "menu": ["rename"]},
@@ -73,7 +95,7 @@
     "confirm_account": "I’m about to change an account", "confirm_terminal": "I’m about to run something in the terminal", "confirm_link": "I’m about to open a site you didn’t mention", "confirm_where": "{action} in {app}", "act_click": "Click “{x}”", "act_key": "Press {x}", "act_type": "Type “{x}”", "act_url": "Open {x}",
     "blocked_app": "{app} is on your blocked list. I don’t read it or touch it.", "blocked_password": "That’s a password field. Type it yourself.",
     "err_nomodel": "I found no local model. Open the Llama app, Ollama or LM Studio.", "err_noperm": "The Accessibility permission is missing.", "err_off": "“{x}” is turned off right now, so I stopped.", "err_stuck": "I’m stuck: {x}. How should I go on?", "err_steps": "I reached the step limit before finishing.",
-    "err_app": "I couldn’t find the app {x}.", "perm_ax": "Accessibility", "perm_screen": "Screen Recording", "perm_why_ax": "To read buttons and press them for you.", "perm_why_screen": "To notice when the screen changes and see what the system doesn’t describe.", "perm_give": "Allow",
+    "voice_more": "Go on, I’m listening.", "err_app_near": "I couldn’t find the app {x}. Did you mean {near}?", "which_app": "Which one should I use: {x}?", "err_app": "I couldn’t find the app {x}.", "perm_ax": "Accessibility", "perm_screen": "Screen Recording", "perm_why_ax": "To read buttons and press them for you.", "perm_why_screen": "To notice when the screen changes and see what the system doesn’t describe.", "perm_give": "Allow",
     "tray_open": "Open Benteveo", "tray_update": "Update to {x}…", "tray_quit": "Quit", "watching": "Watching the screen", "model": "Model", "guide": "Show me where", "do": "Do it",
 
     "settings": "Settings",
