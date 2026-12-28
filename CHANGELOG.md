@@ -2,6 +2,22 @@
 
 Every version has its changes in English and in Spanish. The app shows the ones in your language when it updates.
 
+## [0.1.2] - 2026-12-28
+
+### English
+
+- “Apple Music” or “play some music” opens Music even if another app is in front. Before, it could look for it inside that window.
+- It knows Apple's apps by more names, like “the Music app” or iTunes, in all six languages.
+- If an app isn't installed, it says so and names the similar ones you have, instead of trying other things.
+- By voice, it corrects app names it heard wrong, and if you pause in the middle of a sentence it waits for the rest.
+
+### Español
+
+- «Apple Music» o «poné música» abre Música aunque haya otra app adelante. Antes podía buscarla dentro de esa ventana.
+- Conoce las apps de Apple por más nombres, como «la app de música» o iTunes, en los seis idiomas.
+- Si una app no está instalada, lo dice y nombra las parecidas que tenés, en vez de probar otras cosas.
+- Por voz, corrige los nombres de apps que oyó mal, y si hacés una pausa en medio de una frase espera el resto.
+
 ## [0.1.1] - 2026-12-27
 
 ### English

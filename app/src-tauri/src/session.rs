@@ -79,7 +79,7 @@ pub struct Session {
     pub model: Mutex<Option<(Model, Window)>>,
     /// Lo que ofreció cada proveedor la última vez que se le preguntó.
     pub found: Mutex<HashMap<String, Vec<Model>>>,
-    ready: Mutex<Option<(Instant, Snapshot)>>,
+    pub ready: Mutex<Option<(Instant, Snapshot)>>,
     guard: Mutex<Option<Guard>>,
     opened: Mutex<Option<Instant>>,
     bar: Mutex<Rect>,
@@ -530,6 +530,7 @@ pub async fn run(app: &AppHandle, text: String, mode: Mode, t0: Instant, watch: 
     };
     let apps: Vec<(String, String)> = s.mac.installed().into_iter().map(|a| (a.name, a.bundle)).collect();
     s.mac.prefer_browser(s.mind.browser(&text, &apps));
+    s.mac.prefer_apps(s.mind.favorites(&apps));
     let id = model.as_ref().map(|m| m.name.clone());
     let eyes = s.eyes(model.as_ref());
     let cfg = Config { model, eyes, window, ui_lang, about, plain: s.mind.expand(&text), blocked: s.blocked(), mode, max_steps: MAX_STEPS, glide };

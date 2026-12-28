@@ -1173,6 +1173,9 @@ async fn bench(app: &AppHandle, tasks: &std::path::Path, model: Option<String>, 
     let pages = tasks.parent().unwrap_or(std::path::Path::new(".")).join("fixtures");
     s.unattended.store(true, Ordering::Relaxed);
     let before = safari_windows();
+    let running = |b: &str| objc2_app_kit::NSRunningApplication::runningApplicationsWithBundleIdentifier(&NSString::from_str(b)).count() > 0;
+    let wanted = suite.tasks.iter().filter(|t| only.is_empty() || only.contains(&t.id)).flat_map(|t| &t.expect).filter_map(|e| e["app"].as_str());
+    let closed: std::collections::BTreeSet<&str> = wanted.filter(|b| !running(b)).collect();
     use_model(&s, model).await?;
     if let Some(tokens) = window
         && let Some((m, _)) = s.resolve_model().await
@@ -1274,6 +1277,10 @@ async fn bench(app: &AppHandle, tasks: &std::path::Path, model: Option<String>, 
         }
     }
     tidy(&s, &before).await;
+    // Las apps que abrió la prueba y no estaban abiertas se cierran.
+    for a in s.mac.installed().into_iter().filter(|a| closed.contains(a.bundle.as_str()) && running(&a.bundle)) {
+        let _ = s.mac.act(&Action::Quit(a.name), None, false, &stop);
+    }
     if let Some(v) = vol {
         audio::set(benteveo_core::types::VolumeCmd::Set((v * 100.0).round() as u8));
     }

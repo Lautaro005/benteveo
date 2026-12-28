@@ -27,10 +27,15 @@ struct Fake {
     deaf: Duration,
     /// Cuánto sigue moviéndose la pantalla después de cada acción.
     rest: Duration,
+    /// Las que se parecen a una que no está.
+    like: Vec<String>,
 }
 impl Apps for Fake {
+    fn similar(&self, _: &str) -> Vec<String> {
+        self.like.clone()
+    }
     fn find_app(&self, n: &str) -> Option<AppRef> {
-        (n == "notas").then(|| AppRef { name: "Notas".into(), bundle: "com.apple.Notes".into(), path: String::new() })
+        n.eq_ignore_ascii_case("notas").then(|| AppRef { name: "Notas".into(), bundle: "com.apple.Notes".into(), path: String::new() })
     }
 }
 impl Desktop for Fake {
@@ -45,6 +50,11 @@ impl Desktop for Fake {
                 return Ok(Outcome { failed: Some("cortado".into()), soft: false });
             }
             std::thread::sleep(Duration::from_millis(5));
+        }
+        if let Action::Open(x) = a
+            && x != "Notas"
+        {
+            return Ok(Outcome { failed: Some(format!("no hay ninguna app «{x}»")), soft: false });
         }
         self.did.lock().unwrap().push(a.clone());
         Ok(Outcome::default())
@@ -445,4 +455,26 @@ async fn la_memoria_no_da_permiso() {
     a.run("mirá el precio de la remera", &c, &h, &tx, Instant::now(), None).await;
     t.await.unwrap();
     assert!(f.did.lock().unwrap().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sin_esa_app_se_corrige_con_las_parecidas_o_pregunta() {
+    // Con las parecidas a la vista, el modelo se corrige.
+    let (m, seen) = server(&[(0, r#"{"do":[{"open":"Apuntes"}],"done":true}"#), (0, r#"{"do":[{"open":"Notas"}],"done":true}"#)]).await;
+    let page = || Mutex::new(screen(vec![el(1, Role::Field, "Buscar")]));
+    let (a, f) = agent(Fake { screen: page(), like: vec!["Notas".into()], ..Default::default() });
+    let (tx, _rx) = unbounded_channel();
+    let r = a.run("Quiero ver los apuntes", &cfg(m), &Handle::default(), &tx, Instant::now(), None).await;
+    assert!(r.ok, "{r:?}");
+    assert_eq!(*f.did.lock().unwrap(), vec![Action::Open("Notas".into())]);
+    assert!(seen.lock().unwrap()[1].contains("similar name: Notas"));
+    // Si insiste, o no hay ninguna, lo dice y no toca nada.
+    for (like, says) in [(vec!["Notas".to_string()], "¿Quisiste decir Notas?"), (vec![], "No encontré")] {
+        let (m, _) = server(&[(0, r#"{"do":[{"open":"Apuntes"}],"done":true}"#), (0, r#"{"do":[{"open":"Apuntes"}],"done":true}"#)]).await;
+        let (a, f) = agent(Fake { screen: page(), like, ..Default::default() });
+        let (tx, _rx) = unbounded_channel();
+        let r = a.run("Quiero ver los apuntes", &cfg(m), &Handle::default(), &tx, Instant::now(), None).await;
+        assert!(!r.ok && r.text.contains(says), "{r:?}");
+        assert!(f.did.lock().unwrap().is_empty());
+    }
 }

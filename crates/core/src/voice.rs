@@ -275,8 +275,94 @@ pub fn order_now(text: &str) -> Option<Order> {
     })
 }
 
+/// La frase quedó por la mitad: falta qué abrir, qué buscar o qué escribir.
+pub fn half(text: &str, l: &Locale) -> bool {
+    let t = words(text);
+    !text.trim_end().ends_with('?') && order(text).is_none() && l.voice.half.is_match(&t)
+}
+
+/// Cómo suena, a grandes rasgos: «Abris Potify» y «Abrí Spotify» suenan igual.
+fn sound(text: &str) -> String {
+    let mut t: String = words(text).chars().filter(|c| c.is_alphanumeric()).collect();
+    for (a, b) in [
+        ("ph", "f"),
+        ("ch", "k"),
+        ("qu", "k"),
+        ("ce", "se"),
+        ("ci", "si"),
+        ("ge", "je"),
+        ("gi", "ji"),
+        ("ou", "o"),
+        ("au", "o"),
+        ("ll", "i"),
+        ("h", ""),
+        ("c", "k"),
+        ("v", "b"),
+        ("z", "s"),
+        ("y", "i"),
+        ("x", "ks"),
+    ] {
+        t = t.replace(a, b);
+    }
+    let mut out = String::new();
+    for c in t.chars() {
+        if !out.ends_with(c) {
+            out.push(c);
+        }
+    }
+    // «Claude» y «Store» no se dicen con la última.
+    if out.len() > 4 && out.ends_with('e') {
+        out.pop();
+    }
+    out
+}
+
+/// Lo que quiso decir, cuando lo que se entendió suena casi igual a pedir una app instalada. `apps` son
+/// nombre dicho y nombre de la app. Va después de transcribir: escrito junto al audio, el modelo lo
+/// repetiría. Con dos apps igual de parecidas no elige.
+pub fn mend(text: &str, apps: &[(String, String)], l: &Locale) -> Option<String> {
+    let said = words(text);
+    if said.is_empty() || said.split(' ').count() > 5 || said.chars().any(|c| c.is_ascii_digit()) || text.contains('?') {
+        return None;
+    }
+    // Ya se entendió bien.
+    if l.fast.list("open").iter().filter_map(|r| r.captures(&said)).any(|c| apps.iter().any(|(n, _)| *n == c["app"])) {
+        return None;
+    }
+    let heard: Vec<char> = sound(text).chars().collect();
+    if let Some(p) = l.voice.phrases.iter().find(|p| apart(&sound(p), &heard.iter().collect::<String>()) == 1) {
+        return Some(p.clone());
+    }
+    // Cada error en el nombre se paga: uno corto tiene que sonar exacto.
+    let mut best: Vec<(usize, &str, &str)> = vec![];
+    for verb in &l.voice.open {
+        let v = sound(verb);
+        let start: String = v.chars().take(3).collect();
+        for cut in 3..heard.len().min(v.chars().count() + 4) {
+            let (head, tail): (String, String) = (heard[..cut].iter().collect(), heard[cut..].iter().collect());
+            let off = apart(&head, &v);
+            if !head.starts_with(&start) || off > 2 {
+                continue;
+            }
+            for (name, app) in apps {
+                let n = sound(name);
+                let size = n.chars().count();
+                let d = apart(&tail, &n);
+                if size > 3 && d <= size / 6 {
+                    best.push((d * 3 + off, verb, app));
+                }
+            }
+        }
+    }
+    let (least, verb, app) = *best.iter().min()?;
+    if best.iter().any(|b| b.0 == least && b.2 != app) {
+        return None;
+    }
+    Some(format!("{verb} {app}"))
+}
+
 /// Cuántas letras hay que cambiar para ir de una palabra a la otra.
-fn apart(a: &str, b: &str) -> usize {
+pub fn apart(a: &str, b: &str) -> usize {
     let b: Vec<char> = b.chars().collect();
     let mut row: Vec<usize> = (0..=b.len()).collect();
     for (i, x) in a.chars().enumerate() {
@@ -406,6 +492,60 @@ impl Client {
 mod tests {
     use super::*;
     use crate::i18n::locale;
+
+    #[test]
+    fn corrige_la_app_que_se_entendio_mal() {
+        let apps: Vec<(String, String)> = [
+            ("music", "Music"),
+            ("apple music", "Music"),
+            ("spotify", "Spotify"),
+            ("claude", "Claude"),
+            ("app store", "App Store"),
+            ("maps", "Maps"),
+            ("fotos", "Photos"),
+            ("notas", "Notes"),
+            ("google chrome", "Google Chrome"),
+        ]
+        .map(|(a, b)| (a.to_string(), b.to_string()))
+        .into();
+        let es = crate::i18n::locale("es");
+        for (heard, want) in [
+            ("Habría Apple Music", "Abrí Music"),
+            ("Abris Potify", "Abrí Spotify"),
+            ("Abriclod", "Abrí Claude"),
+            ("Habría pastor", "Abrí App Store"),
+            ("Abrig Google Chrome", "Abrí Google Chrome"),
+            ("Pone mosica", "Poné música"),
+        ] {
+            assert_eq!(mend(heard, &apps, es).as_deref(), Some(want), "{heard}");
+        }
+        // Lo que ya está bien, lo que es otra cosa y lo que apenas se parece quedan como están.
+        for t in [
+            "Abrí Spotify",
+            "Abrí la foto",
+            "Abrí más",
+            "Abrí la nota",
+            "Habría que ver las fotos del viaje",
+            "Abrí la carpeta Facturas",
+            "Abrí Fotos 2",
+            "¿Habría música?",
+            "Compará los precios",
+            "Gracias",
+        ] {
+            assert_eq!(mend(t, &apps, es), None, "{t}");
+        }
+    }
+
+    #[test]
+    fn espera_una_frase_que_quedo_por_la_mitad() {
+        let es = crate::i18n::locale("es");
+        for t in ["Abrí", "Habría", "Creá una nota que diga", "Abrí Notas y", "Buscá"] {
+            assert!(half(t, es), "{t}");
+        }
+        for t in ["Apple Music", "Poné música", "No", "Mejor no", "Abrí Notas", "¿De qué trata y por qué?", "Frená"] {
+            assert!(!half(t, es), "{t}");
+        }
+    }
 
     #[test]
     fn gracias_no_es_un_pedido() {

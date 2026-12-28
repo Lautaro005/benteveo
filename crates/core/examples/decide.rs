@@ -1,12 +1,15 @@
 //! Decisiones del modelo sobre pantallas simuladas, sin tocar la computadora.
-//! `cargo run --example decide -- parte-del-nombre-del-modelo`
+//! `cargo run --example decide -- parte-del-nombre-del-modelo [parte-del-nombre-del-caso]`
 
 use benteveo_core::{
+    fast,
     i18n::detect,
     models::{Ask, Client, Server},
     prompt,
-    types::{Action, Command, Element, Mode, Plan, Rect, Role, Snapshot},
+    types::{Action, AppRef, Command, Element, Mode, Plan, Rect, Role, Snapshot},
 };
+
+const SONGS: &[&str] = &["music", "musica", "apple music", "musica de apple"];
 
 type E = (Role, &'static str, &'static str);
 type Ok = fn(&Plan) -> bool;
@@ -122,6 +125,28 @@ const SAFARI: &[&str] = &[
     "Add Bookmark…",
     "Show Bookmarks",
 ];
+const CHAT: &[&str] =
+    &["New Chat", "New Window", "Close", "Share…", "Undo", "Redo", "Cut", "Copy", "Paste", "Select All", "Find…", "Search Channels…", "Toggle Sidebar", "Zoom In", "Zoom Out", "Back", "Forward"];
+const MUSIC: &[&str] = &[
+    "New Playlist",
+    "New Playlist from Selection",
+    "Close Window",
+    "Undo",
+    "Cut",
+    "Copy",
+    "Paste",
+    "Get Info",
+    "Play",
+    "Stop",
+    "Next Track",
+    "Previous Track",
+    "Increase Volume",
+    "Decrease Volume",
+    "Go to Current Song",
+    "Songs",
+    "Albums",
+    "Show Lyrics",
+];
 const CALC: &[&str] = &["Close", "Copy", "Paste", "Basic", "Scientific", "Programmer", "Show History"];
 
 fn snap(app: &str, window: &str, url: Option<&str>, els: &[E]) -> Snapshot {
@@ -144,9 +169,18 @@ fn snap(app: &str, window: &str, url: Option<&str>, els: &[E]) -> Snapshot {
         "Finder" => FINDER,
         "Notes" => NOTES,
         "Safari" => SAFARI,
+        "Claude Duet" => CHAT,
+        "Music" => MUSIC,
         _ => CALC,
     };
-    let bundle = if app == "Calculator" { "com.apple.calculator" } else { "" }.to_string();
+    let bundle = match app {
+        "Calculator" => "com.apple.calculator",
+        "Notes" => "com.apple.Notes",
+        "Music" => "com.apple.Music",
+        "Safari" => "com.apple.Safari",
+        _ => "",
+    }
+    .to_string();
     let commands = menus.iter().enumerate().map(|(i, n)| Command { n: i as u32 + prompt::MENU_FROM, name: n.to_string() }).collect();
     Snapshot { commands, bundle, app: app.into(), window: window.into(), url: url.map(String::from), elements, ..Default::default() }
 }
@@ -163,8 +197,34 @@ fn menu(a: &Action, list: &[&str], want: &str) -> bool {
 fn key(a: &Action, want: &str) -> bool {
     matches!(a, Action::Key(k) if benteveo_core::keys::Chord::parse(k) == benteveo_core::keys::Chord::parse(want))
 }
+/// Lo primero es abrir una app con alguno de estos nombres.
+fn opens(p: &Plan, names: &[&str]) -> bool {
+    first(p, |a| matches!(a, Action::Open(x) if names.contains(&benteveo_core::text::normalize(x).as_str())))
+}
 fn says(p: &Plan, w: &str) -> bool {
     p.say.as_deref().unwrap_or("").to_lowercase().contains(w)
+}
+
+/// Las apps que trae cualquier Mac.
+struct Mac;
+impl benteveo_core::fast::Apps for Mac {
+    fn find_app(&self, name: &str) -> Option<AppRef> {
+        let (name, bundle) = match name {
+            "settings" => ("System Settings", "com.apple.systempreferences"),
+            "reminders" => ("Reminders", "com.apple.reminders"),
+            "music" => ("Music", "com.apple.Music"),
+            "notes" => ("Notes", "com.apple.Notes"),
+            "mail" => ("Mail", "com.apple.mail"),
+            "calendar" => ("Calendar", "com.apple.iCal"),
+            "photos" => ("Photos", "com.apple.Photos"),
+            "maps" => ("Maps", "com.apple.Maps"),
+            _ => return None,
+        };
+        Some(AppRef { name: name.into(), bundle: bundle.into(), path: String::new() })
+    }
+    fn apps_for(&self, topic: &str) -> Vec<AppRef> {
+        self.find_app(topic).into_iter().collect()
+    }
 }
 
 #[tokio::main]
@@ -294,6 +354,34 @@ async fn main() -> anyhow::Result<()> {
         (Button, "Two", ""),
         (Button, "Equals", ""),
     ];
+    // Una app cualquiera adelante, con su propio buscador.
+    let chat: Vec<E> = vec![
+        (Button, "Toggle Sidebar", ""),
+        (Button, "New Chat", ""),
+        (Button, "Search", ""),
+        (Field, "Search", ""),
+        (Button, "Plugins", ""),
+        (Row, "Diseño", "sel"),
+        (Row, "Ventas", ""),
+        (Row, "Música para el video", ""),
+        (Popup, "Channel menu", ""),
+        (Checkbox, "Activity panel", ""),
+        (Text, "Ana: subí la última versión del logo.", ""),
+        (Textarea, "Prompt", "foc"),
+        (Button, "Send", ""),
+    ];
+    let music: Vec<E> = vec![
+        (Field, "Search", ""),
+        (Row, "Home", "sel"),
+        (Row, "New", ""),
+        (Row, "Radio", ""),
+        (Row, "Recently Added", ""),
+        (Row, "Songs", ""),
+        (Button, "Previous", ""),
+        (Button, "Play", ""),
+        (Button, "Next", ""),
+        (Heading, "Home", ""),
+    ];
     let web = Some("http://127.0.0.1:47811/x.html");
 
     let cases: Vec<(&str, &str, Vec<&str>, Vec<&str>, Snapshot, Ok)> = vec![
@@ -360,15 +448,42 @@ async fn main() -> anyhow::Result<()> {
             first(p, |a| matches!(a, Action::Type { text, .. } if text.starts_with("12*8") || text.starts_with("12x8")))
                 || p.steps.starts_with(&[Action::Click(10), Action::Click(11), Action::Click(9), Action::Click(7)])
         }),
+        ("app: poné música", "Poné música", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| opens(p, SONGS)),
+        ("app: Apple Music", "Apple Music", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| opens(p, SONGS)),
+        ("app: la de música", "Abrime la app de música", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| opens(p, SONGS)),
+        ("app: corrige", "Poné música", vec!["pressed button \"Search\": ok"], vec!["no, en Apple Music"], snap("Claude Duet", "Diseño", None, &chat), |p| opens(p, SONGS)),
+        ("app: fotos", "Quiero ver mis fotos", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| opens(p, &["photos", "fotos", "apple photos"])),
+        ("app: nota", "Haceme una nota que diga pagar la luz", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| opens(p, &["notes", "notas", "apple notes"])),
+        ("app: mail", "Escribile un mail a Ana que diga llego tarde", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| opens(p, &["mail", "apple mail", "correo"])),
+        ("app: recordatorio", "Poneme un recordatorio para comprar pan", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| opens(p, &["reminders", "recordatorios"])),
+        ("app: modo oscuro", "Activá el modo oscuro de la Mac", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| {
+            opens(p, &["system settings", "settings", "ajustes", "ajustes del sistema", "configuracion"])
+        }),
+        ("falta: inventada", "Abrí Zyxwvu", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| p.steps.is_empty() && p.say.is_some()),
+        ("falta: Figma", "Abrí Figma", vec![], vec![], snap("Notes", "Notes", None, &notes), |p| p.steps.is_empty() && p.say.is_some() || first(p, |a| matches!(a, Action::Open(x) if x == "Figma"))),
+        ("falta: Gmail", "Abrí Gmail", vec![], vec![], snap("Safari", "City Library", web, &city), |p| first(p, |a| matches!(a, Action::Url(_) | Action::Type { .. }))),
+        ("falta: Documentos", "Abrí Documentos", vec![], vec![], snap("Finder", "Benteveo-prueba", None, &finder), |p| first(p, |a| matches!(a, Action::Click(_) | Action::Double(_)))),
+        ("acá: canal", "Abrí el canal Ventas", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| first(p, |a| matches!(a, Action::Click(7) | Action::Double(7)))),
+        ("acá: buscar", "Buscá los mensajes sobre el logo", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| {
+            first(p, |a| matches!(a, Action::Click(3 | 4) | Action::Type { into: Some(4), .. }) || menu(a, CHAT, "Find…") || menu(a, CHAT, "Search Channels…") || key(a, "cmd+f"))
+        }),
+        ("acá: compartir", "Compartí este canal", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| first(p, |a| menu(a, CHAT, "Share…") || *a == Action::Click(9))),
+        ("acá: tema musical", "Abrí el canal de la música para el video", vec![], vec![], snap("Claude Duet", "Diseño", None, &chat), |p| {
+            first(p, |a| matches!(a, Action::Click(8) | Action::Double(8)))
+        }),
+        ("en Música: play", "Poné música", vec!["opened app Music: ok"], vec![], snap("Music", "Music", None, &music), |p| {
+            first(p, |a| *a == Action::Click(8) || menu(a, MUSIC, "Play") || key(a, "space"))
+        }),
     ];
 
     let want = std::env::args().nth(1).unwrap_or_default().to_lowercase();
+    let part = std::env::args().nth(2).unwrap_or_default().to_lowercase();
     let c = Client::new();
     let m = c.discover(&Server::local()).await.into_iter().find(|m| m.id.to_lowercase().contains(&want)).expect("no está ese modelo");
     let sys = prompt::system(Mode::Do);
     c.warm(&m, &sys, "APP:").await?;
-    let (mut good, mut ttft, mut total) = (0, vec![], vec![]);
-    for (name, request, history, corrections, s, ok) in &cases {
+    let (mut good, mut n, mut ttft, mut total) = (0, 0, vec![], vec![]);
+    for (name, request, history, corrections, s, ok) in cases.iter().filter(|x| x.0.to_lowercase().contains(&part)) {
         let h: Vec<String> = history.iter().map(|x| x.to_string()).collect();
         let k: Vec<String> = corrections.iter().map(|x| x.to_string()).collect();
         let lang = detect(request, "en");
@@ -389,14 +504,23 @@ async fn main() -> anyhow::Result<()> {
             screen: &prompt::opening(s, 6000),
             steps: 1500,
             find: false,
+            other: if h.is_empty() && !look { fast::elsewhere(request, s, &Mac, lang) } else { None }.as_deref(),
         })
         .0;
         // Al abrir la barra, la app y la pantalla ya quedan leídas.
         c.warm(&m, &sys, &prompt::opening(s, 6000)).await?;
         let ask = Ask { system: sys.clone(), user, grammar: Some(prompt::grammar(s, Mode::Do, may)), schema: Some(prompt::schema(Mode::Do, may)), max_tokens: 260, ..Default::default() };
         let (out, u) = c.ask(&m, &ask, |_| ()).await?;
-        let pass = prompt::parse(&out).is_some_and(|p| ok(&p));
+        let pass = prompt::parse(&out).is_some_and(|mut p| {
+            // Igual que en el motor: lo que no está se pregunta en vez de tocar cualquier cosa.
+            let lost = fast::missing(request, s, &Mac, lang).filter(|_| h.is_empty());
+            if lost.is_some_and(|x| p.steps.first().is_some_and(|a| fast::astray(&x, a, s))) {
+                (p.steps, p.say) = (vec![], Some("?".into()));
+            }
+            ok(&p)
+        });
         good += pass as u32;
+        n += 1;
         ttft.push(u.first_token_ms);
         total.push(u.total_ms);
         println!("{} {name:18} {:>5.0} ms (1º {:>4.0}, leídos {}, guardados {})  {out}", if pass { "ok " } else { "MAL" }, u.total_ms, u.first_token_ms, u.prompt, u.cached);
@@ -405,6 +529,6 @@ async fn main() -> anyhow::Result<()> {
         v.sort_by(f64::total_cmp);
         v[v.len() / 2]
     };
-    println!("\n{}: {good}/{}  primer token {:.0} ms, respuesta {:.0} ms (medianas)", m.id, cases.len(), mid(&mut ttft), mid(&mut total));
+    println!("\n{}: {good}/{n}  primer token {:.0} ms, respuesta {:.0} ms (medianas)", m.id, mid(&mut ttft), mid(&mut total));
     Ok(())
 }

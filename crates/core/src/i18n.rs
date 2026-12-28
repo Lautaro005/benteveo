@@ -69,6 +69,9 @@ struct RawLocale {
 
 #[derive(Deserialize)]
 struct RawVoice {
+    open: Vec<String>,
+    phrases: Vec<String>,
+    half: String,
     near: Vec<String>,
     asr: String,
     stop: String,
@@ -81,6 +84,12 @@ struct RawVoice {
 }
 
 pub struct Voice {
+    /// Cómo se pide abrir una app, para reconocerlo aunque se haya entendido mal.
+    pub open: Vec<String>,
+    /// Pedidos cortos y frecuentes, para lo mismo.
+    pub phrases: Vec<String>,
+    /// Una frase que quedó por la mitad: «abrí», «una nota que diga».
+    pub half: Regex,
     /// El nombre del idioma como lo piden los modelos que transcriben.
     pub asr: String,
     /// Palabras de frenar: con una tarea en marcha alcanza con que se parezca.
@@ -178,6 +187,9 @@ fn load(code: &'static str, json: &str) -> Locale {
             topics: m.topics.into_iter().map(|(k, v)| (k, (v[0].clone(), v.iter().map(|w| normalize(w)).collect()))).collect(),
         },
         voice: Voice {
+            open: raw.voice.open,
+            phrases: raw.voice.phrases,
+            half: whole(&raw.voice.half),
             near: raw.voice.near,
             asr: raw.voice.asr,
             stop: whole(&raw.voice.stop),

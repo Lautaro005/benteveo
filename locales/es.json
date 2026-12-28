@@ -1,18 +1,23 @@
 {
   "name": "Español",
   "marks": "¿¡ñÑ",
-  "hints": ["el", "la", "los", "las", "una", "que", "en", "con", "por", "abri", "busca", "crea", "nota", "carpeta", "escribi", "anda", "mostrame", "cerra", "pone", "del", "al", "mi", "donde", "cual", "un", "cuanto", "cuanta", "cuesta", "hora", "abre", "quiero", "esta", "este", "para", "se", "llame", "diga", "borra", "elegi", "compra", "como", "cuando", "hay", "y"],
+  "hints": ["el", "la", "los", "las", "una", "que", "en", "con", "por", "abri", "busca", "crea", "nota", "carpeta", "escribi", "anda", "mostrame", "cerra", "pone", "del", "al", "mi", "donde", "cual", "un", "cuanto", "cuanta", "cuesta", "hora", "abre", "quiero", "esta", "este", "para", "se", "llame", "diga", "borra", "elegi", "compra", "como", "cuando", "hay", "y", "poneme", "abrime", "buscame", "reproduci", "haceme", "mandale"],
   "labels": {
     "opening": "Abriendo {x}", "closing": "Cerrando {x}", "clicking": "Tocando {x}", "choosing": "Eligiendo {x}", "typing": "Escribiendo", "typing_in": "Escribiendo en {x}",
     "key": "Atajo {x}", "scrolling": "Desplazando", "searching": "Buscando «{x}»", "going": "Yendo a {x}", "volume": "Ajustando el volumen", "looking": "Mirando la pantalla",
     "thinking": "Pensando", "slow": "El modelo está tardando", "waiting": "Espero tu OK", "here": "Es acá: {x}", "done": "Listo", "nochange": "No vi cambios en la pantalla"
   },
-  "voice": {"near": ["frena", "frenar", "para", "cancela", "basta"], "asr": "Spanish", "stop": "(?:frena(?:r|te|lo|la)?|para(?:r|te|lo|la)?|pare|stop|basta|alto|cancela(?:r|lo|la)?|deten(?:er|te|elo)?|deja(?:lo|la)|calla(?:te|r)?|silencio)", "yes": "(?:(?:si|dale|ok|okay|bueno|hacelo|hazlo|confirmo|confirma|adelante|claro)\\s*)+", "no": "(?:(?:no|mejor no|no lo hagas)\\s*)+", "thanks": "(?:(?:ok|bueno|listo)\\s+)?(?:muchas\\s+|mil\\s+)?gracias(?:\\s+por ver(?:\\s+el video)?)?", "money": "pesos", "sample": "Así te voy a leer las respuestas.", "by_hand": "Eso confirmalo vos, con el mouse o el teclado."},
+  "voice": {"open": ["Abrí"], "phrases": ["Poné música"], "half": "(?:.* )?(?:h?abri|h?abria|abrir|abre|abris|pone|poneme|busca|buscame|crea|escribi|anda|mostrame|que diga|que|y|en|de|del|la|el|las|los|un|una|con|para|por|al|mi)", "near": ["frena", "frenar", "para", "cancela", "basta"], "asr": "Spanish", "stop": "(?:frena(?:r|te|lo|la)?|para(?:r|te|lo|la)?|pare|stop|basta|alto|cancela(?:r|lo|la)?|deten(?:er|te|elo)?|deja(?:lo|la)|calla(?:te|r)?|silencio)", "yes": "(?:(?:si|dale|ok|okay|bueno|hacelo|hazlo|confirmo|confirma|adelante|claro)\\s*)+", "no": "(?:(?:no|mejor no|no lo hagas)\\s*)+", "thanks": "(?:(?:ok|bueno|listo)\\s+)?(?:muchas\\s+|mil\\s+)?gracias(?:\\s+por ver(?:\\s+el video)?)?", "money": "pesos", "sample": "Así te voy a leer las respuestas.", "by_hand": "Eso confirmalo vos, con el mouse o el teclado."},
   "fast": {
     "polite": "(?:(?:hola|che|por favor|porfa|podes|podrias|puedes|quiero que|necesito que|me)\\s+)+",
     "polite_end": "(?:\\s*,?\\s*(?:por favor|porfa|gracias))+",
     "then": "\\s*,?\\s+(?:y luego|y despues|luego|despues|y)\\s+|\\s*,\\s+",
     "open": ["(?:abri|abrir|abre|abrime|abras|lanza|lanzar|inicia|iniciar|anda a|ir a|pasa a)\\s+(?:la app\\s+|la aplicacion\\s+|el programa\\s+|app\\s+|el\\s+|la\\s+)?(?P<app>.+)"],
+    "use": ["(?:pone|poner|poneme|pon|usa|usar|quiero|quiero usar|mostrame|muestrame|llevame a|vamos a|dame|necesito)\\s+(?:la app\\s+|la aplicacion\\s+|el programa\\s+|el\\s+|la\\s+)?(?P<app>.+)"],
+    "called": ["(?:el |la |un |una )?(?:app|aplicacion|programa)(?: de(?: la| los| las|l)?)? (?P<app>.+)"],
+    "music": ["(?:quiero\\s+)?(?:pone|poneme|poner|pon|reproduci|reproducir|reproduce|escuchar|toca|tocame|dale play a|arranca)\\s+(?:un poco de |algo de |alguna |la |mi |una )?(?:musica|cancion|playlist)(?:\\s+en\\s+(?P<app>.+))?"],
+    "settings": [".*\\b(?:modo (?:oscuro|claro)|wi-?fi|bluetooth|fondo de (?:pantalla|escritorio)|ajustes de(?:l| la) (?:mac|sistema))\\b.*"],
+    "reminders": [".*\\b(?:recorda(?:me|torios?)|haceme acordar)\\b.*"],
     "quit": ["(?:cerra|cerrar|cierra|cerrame|sali de|salir de)\\s+(?:la app\\s+|la aplicacion\\s+|el programa\\s+|app\\s+|el\\s+|la\\s+)?(?P<app>.+)"],
     "url": ["(?:abri|abre|abrir|anda a|ir a|ve a|entra a|entra en|entrar a)\\s+(?:la pagina\\s+|el sitio\\s+|la web\\s+)?(?P<url>\\S+)"],
     "search": ["(?:busca|buscar|buscame|busques)\\s+(?:en google|en internet|en la web)\\s+(?P<q>.+)", "(?:busca|buscar|buscame|busques)\\s+(?P<q>.+?)\\s+en\\s+(?:google|internet|la web)", "(?:googlea|googlear|googleame)\\s+(?P<q>.+)"],
@@ -31,9 +36,26 @@
       "cmd+r": "(?:recarga|recargar|actualiza)\\s+(?:la\\s+)?pagina", "cmd+m": "(?:minimiza|minimizar)(?:\\s+(?:la\\s+)?ventana)?", "ctrl+cmd+f": "(?:pone\\s+)?(?:en\\s+)?pantalla completa"
     }
   },
-  "apps": {"browser": ["navegador", "navegador web", "el navegador", "internet"], "com.apple.systempreferences": ["ajustes", "configuracion", "preferencias", "ajustes del sistema", "configuracion del sistema", "preferencias del sistema"], "com.apple.finder": ["archivos", "explorador de archivos"], "com.apple.mail": ["correo", "mail"]},
+  "apps": {
+    "browser": ["navegador", "navegador web", "el navegador", "internet"],
+    "com.apple.systempreferences": ["ajustes", "configuracion", "preferencias", "ajustes del sistema", "configuracion del sistema", "preferencias del sistema"],
+    "com.apple.finder": ["archivos", "explorador de archivos"],
+    "com.apple.mail": ["correo", "mail"],
+    "com.apple.Music": ["apple music", "itunes", "musica"],
+    "com.apple.TV": ["apple tv", "tv", "la tele", "la television"],
+    "com.apple.MobileSMS": ["imessage", "messages", "sms", "mensajes", "los mensajes"],
+    "com.apple.FaceTime": ["facetime"],
+    "com.apple.AppStore": ["app store", "apple store", "tienda de aplicaciones", "tienda de apps"],
+    "com.apple.VoiceMemos": ["voice memos", "grabadora", "grabadora de voz", "notas de voz"],
+    "com.apple.findmy": ["find my", "buscar mi iphone", "buscar mi mac"],
+    "com.apple.Passwords": ["passwords", "contrasenas"],
+    "com.apple.iCal": ["calendar", "agenda"],
+    "com.apple.iBooksX": ["ibooks", "libros"],
+    "com.apple.reminders": ["reminders", "recordatorios"]
+  },
   "edits": "\\b(?:agreg\\w+|anad\\w+|suma(?:le|r|me)?|inserta\\w*|segui|continua\\w*|completa\\w*|corregi\\w*|arregla\\w*|reescrib\\w+|reemplaza\\w*|edita\\w*|cambia\\w*|modifica\\w*|respond\\w+|contesta\\w*|traduc\\w+|escribi\\w* (?:aca|aqui|ahi|abajo|en est[ae]))\\b",
   "verbs": {
+    "play": {"say": "\\b(?:pone\\w*|poner|reproduc\\w*|escuchar|toca(?:me)?|arranca)\\b.*\\b(?:musica|cancion|playlist)\\b|^play$", "menu": ["reproducir"]},
     "new": {"say": "\\b(?:(?:nuev[ao]|crea\\w*|hace\\w*|arma\\w*|escribi\\w*|agrega\\w*|toma\\w*)\\b.*\\b(?:nota|documento))\\b", "menu": ["nueva nota", "nuevo documento", "nuevo"]},
     "delete": {"say": "\\b(?:borr(?:a|ar|alo|ala|e|en|ame)|elimin(?:a|ar|alo|ala|e)|tir(?:a|ar|alo) a la (?:papelera|basura)|sac(?:a|ar) a la papelera)\\b", "menu": ["mover a la papelera", "trasladar a la papelera", "eliminar", "borrar"]},
     "rename": {"say": "\\b(?:renombr\\w+|cambi(?:a|ar|ale|arle|ame)\\b.*\\bnombre)\\b", "menu": ["renombrar", "cambiar nombre", "cambiar el nombre"]},
@@ -74,7 +96,7 @@
     "confirm_account": "Voy a cambiar algo de una cuenta", "confirm_terminal": "Voy a ejecutar algo en la terminal", "confirm_link": "Voy a abrir un sitio que no nombraste", "confirm_where": "{action} en {app}", "act_click": "Tocar «{x}»", "act_key": "Apretar {x}", "act_type": "Escribir «{x}»", "act_url": "Abrir {x}",
     "blocked_app": "{app} está en la lista de apps bloqueadas. No la leo ni la toco.", "blocked_password": "Es un campo de contraseña. Escribila vos.",
     "err_nomodel": "No encontré ningún modelo local. Abrí la app Llama, Ollama o LM Studio.", "err_noperm": "Falta el permiso de Accesibilidad.", "err_off": "La opción «{x}» está apagada en este momento, así que frené.", "err_stuck": "Me trabé: {x}. ¿Cómo sigo?", "err_steps": "Llegué al máximo de pasos sin terminar.",
-    "err_app": "No encontré la app {x}.", "perm_ax": "Accesibilidad", "perm_screen": "Grabación de pantalla", "perm_why_ax": "Para leer los botones y tocarlos por vos.", "perm_why_screen": "Para notar cuándo cambia la pantalla y ver lo que el sistema no describe.", "perm_give": "Dar permiso",
+    "voice_more": "Te escucho: seguí.", "err_app_near": "No encontré la app {x}. ¿Quisiste decir {near}?", "which_app": "¿En cuál lo hago: {x}?", "err_app": "No encontré la app {x}.", "perm_ax": "Accesibilidad", "perm_screen": "Grabación de pantalla", "perm_why_ax": "Para leer los botones y tocarlos por vos.", "perm_why_screen": "Para notar cuándo cambia la pantalla y ver lo que el sistema no describe.", "perm_give": "Dar permiso",
     "tray_open": "Abrir Benteveo", "tray_update": "Actualizar a {x}…", "tray_quit": "Salir", "watching": "Mirando la pantalla", "model": "Modelo", "guide": "Mostrame dónde", "do": "Hacelo",
 
     "settings": "Configuración",

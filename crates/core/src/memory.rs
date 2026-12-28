@@ -136,7 +136,8 @@ const MOST_GUESSES: usize = 20;
 const HOUR: u64 = 3600 * 1000;
 const MONTH_AND_HALF: u64 = 45 * 24 * HOUR;
 
-static APPS: LazyLock<BTreeMap<String, Vec<String>>> = LazyLock::new(|| serde_json::from_str(include_str!("topics.json")).expect("topics.json"));
+/// Las apps de cada tema.
+pub static APPS: LazyLock<BTreeMap<String, Vec<String>>> = LazyLock::new(|| serde_json::from_str(include_str!("topics.json")).expect("topics.json"));
 static LONG_NUMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d(?:[ .\-/]?\d){5,}").expect("número"));
 static QUOTED: LazyLock<Regex> = LazyLock::new(|| Regex::new("\"[^\"]*\"").expect("comillas"));
 
@@ -452,9 +453,18 @@ impl Book {
 
     /// En cuál de estas apps prefiere abrir las páginas. `apps` son nombre e identificador.
     pub fn browser<'a>(&self, apps: &'a [(String, String)]) -> Option<&'a str> {
-        let mut facts: Vec<&Fact> = self.facts.iter().filter(|f| f.kind == Kind::App && f.sure() && f.topics().contains("web")).collect();
+        self.prefers("web", apps, false)
+    }
+
+    /// Qué app usa para cada tema. Acá alcanza con que se haya notado por repetición: solo desempata.
+    pub fn favorites(&self, apps: &[(String, String)]) -> BTreeMap<String, String> {
+        APPS.keys().filter_map(|t| Some((t.clone(), self.prefers(t, apps, false).or_else(|| self.prefers(t, apps, true))?.to_string()))).collect()
+    }
+
+    fn prefers<'a>(&self, topic: &str, apps: &'a [(String, String)], guess: bool) -> Option<&'a str> {
+        let mut facts: Vec<&Fact> = self.facts.iter().filter(|f| f.kind == Kind::App && (guess || f.sure()) && f.topics().contains(topic)).collect();
         facts.sort_by_key(|f| std::cmp::Reverse(f.last));
-        facts.into_iter().find_map(|f| liked(&f.text, "web", apps)).map(|a| a.1.as_str())
+        facts.into_iter().find_map(|f| liked(&f.text, topic, apps)).map(|a| a.1.as_str())
     }
 
     /// El pedido con los apodos cambiados por lo que son: «abrí la facu» es «abrí la carpeta

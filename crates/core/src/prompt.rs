@@ -66,6 +66,8 @@ pub struct Turn<'a> {
     pub steps: usize,
     /// Se puede pedir que busquen en la imagen algo que no está en la lista.
     pub find: bool,
+    /// Otra app que probablemente haga falta.
+    pub other: Option<&'a str>,
 }
 
 pub fn system(mode: Mode) -> String {
@@ -167,6 +169,10 @@ pub fn user(t: &Turn) -> (String, usize) {
     }
     if t.asks {
         s.push_str("\nIt is a question. If SCREEN has the answer, reply {\"found\":true,\"say\":\"the answer\"}. If it is not written there, reply {\"found\":false}.");
+    }
+    if let Some(app) = t.other {
+        let app = quote(app, 40);
+        let _ = write!(s, "\nREQUEST may belong to {app}, another app. Unless it names something on SCREEN, reply {{\"do\":[{{\"open\":{app}}}],\"done\":false}}.");
     }
     // Al final: los modelos chicos siguen mejor lo último que leyeron, y nada de la pantalla queda después.
     let _ = write!(s, "\nREQUEST: {}", t.request);
@@ -574,6 +580,7 @@ mod tests {
             screen: &opening(&s, 999),
             steps: 999,
             find: false,
+            other: None,
         })
         .0;
         s.elements.push(el(1, Role::Button, "Nueva nota"));
@@ -589,6 +596,7 @@ mod tests {
             screen: &opening(&s, 999),
             steps: 999,
             find: false,
+            other: None,
         })
         .0;
         // Al llegar el pedido, la app y la pantalla ya estaban leídas.

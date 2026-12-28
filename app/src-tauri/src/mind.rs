@@ -92,6 +92,11 @@ impl Mind {
         self.book.lock().unwrap().facts.is_empty()
     }
 
+    /// Qué app usa para cada tema: música, notas, correo.
+    pub fn favorites(&self, apps: &[(String, String)]) -> std::collections::BTreeMap<String, String> {
+        if self.asleep.load(Ordering::Relaxed) { Default::default() } else { self.book.lock().unwrap().favorites(apps) }
+    }
+
     /// El navegador que prefiere, salvo que el pedido nombre uno.
     pub fn browser(&self, request: &str, apps: &[(String, String)]) -> Option<String> {
         if self.asleep.load(Ordering::Relaxed) {
